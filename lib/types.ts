@@ -1,8 +1,15 @@
+export type PromoType = "free_item" | "discount_amount";
+
 export interface Product {
   id: string;
   name: string;
   brand: string;
   price: number;
+  original_price?: number | null;
+  promo_type?: PromoType;
+  promo_buy_qty?: number;
+  promo_free_qty?: number;
+  promo_discount_amount?: number;
   unit: string;
   badge: string;
   description: string;

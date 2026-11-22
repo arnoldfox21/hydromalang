@@ -64,6 +64,9 @@ export const DEFAULT_PRODUCTS: Product[] = [
     name: "Cleo Air Mineral Kecil",
     brand: "Cleo",
     price: 20000,
+    original_price: null,
+    promo_buy_qty: 0,
+    promo_free_qty: 0,
     unit: "/ paket",
     badge: "Cleo • Praktis & Higienis",
     description:
@@ -87,6 +90,9 @@ export const DEFAULT_PRODUCTS: Product[] = [
     name: "Cleo Air 12.8L",
     brand: "Cleo",
     price: 19000,
+    original_price: null,
+    promo_buy_qty: 0,
+    promo_free_qty: 0,
     unit: "/ galon",
     badge: "Cleo • Slim & Ringan",
     description:
@@ -110,6 +116,9 @@ export const DEFAULT_PRODUCTS: Product[] = [
     name: "Cleo Air 15L",
     brand: "Cleo",
     price: 20000,
+    original_price: null,
+    promo_buy_qty: 0,
+    promo_free_qty: 0,
     unit: "/ galon",
     badge: "Cleo • Ukuran Favorit",
     description:
@@ -133,6 +142,9 @@ export const DEFAULT_PRODUCTS: Product[] = [
     name: "Cleo Air 19L + Galon",
     brand: "Cleo",
     price: 50000,
+    original_price: null,
+    promo_buy_qty: 0,
+    promo_free_qty: 0,
     unit: "/ paket baru",
     badge: "Cleo • Lengkap Dengan Galon",
     description:

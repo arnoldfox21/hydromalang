@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { DEFAULT_PRODUCTS, formatRupiah } from "@/lib/defaults";
+import { calculateProductLine, getDiscountInfo, getPromoInfo } from "@/lib/promo";
 import type { Product } from "@/lib/types";
 import { useOrderCart } from "./OrderCartContext";
 
@@ -9,14 +10,20 @@ export default function OrderForm({
   products = DEFAULT_PRODUCTS,
   waNumber = "62895702831600",
   shopeeUrl = "https://shopee.co.id/hydromalang",
+  deliveryEstimate = "10–20 Menit",
+  operationalHours = "Setiap Hari: 07.00 - 21.00 WIB",
 }: {
   products?: Product[];
   waNumber?: string;
   shopeeUrl?: string;
+  deliveryEstimate?: string;
+  operationalHours?: string;
 }) {
   const {
     cartEntries,
     totalPrice,
+    totalFreeItems,
+    totalSavings,
     addItem,
     deliveryArea,
     setDeliveryArea,
@@ -41,6 +48,10 @@ export default function OrderForm({
   const selectedFallbackProduct =
     productOptions.find((p) => p.id === fallbackProductId) || productOptions[0];
 
+  const fallbackCalc = selectedFallbackProduct
+    ? calculateProductLine(selectedFallbackProduct, fallbackQty)
+    : null;
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -49,26 +60,59 @@ export default function OrderForm({
       return;
     }
 
+    const formatLineNote = (freeQty: number, totalDelivered: number, promoDiscount: number) => {
+      if (freeQty > 0) {
+        return ` (+ ${freeQty} GRATIS = Total kirim ${totalDelivered})`;
+      }
+      if (promoDiscount > 0) {
+        return ` (Diskon Promo -${formatRupiah(promoDiscount)})`;
+      }
+      return "";
+    };
+
     const orderLines =
       cartEntries.length > 0
         ? cartEntries
-            .map(
-              (entry) =>
-                `• ${entry.product.name} x${entry.quantity} = ${formatRupiah(
-                  entry.subtotal
-                )}`
-            )
+            .map((entry) => {
+              const note = formatLineNote(
+                entry.freeQty,
+                entry.totalDeliveredQty,
+                entry.promoDiscount
+              );
+              return `• ${entry.product.name} x${entry.quantity}${note} = ${formatRupiah(
+                entry.subtotal
+              )}`;
+            })
             .join("\n")
-        : selectedFallbackProduct
-        ? `• ${selectedFallbackProduct.name} x${fallbackQty} = ${formatRupiah(
-            selectedFallbackProduct.price * fallbackQty
-          )}`
+        : selectedFallbackProduct && fallbackCalc
+        ? `• ${selectedFallbackProduct.name} x${fallbackQty}${formatLineNote(
+            fallbackCalc.freeQty,
+            fallbackCalc.totalDeliveredQty,
+            fallbackCalc.promoDiscount
+          )} = ${formatRupiah(fallbackCalc.subtotal)}`
         : "• Cleo Air 15L x2";
 
     const computedTotal =
       cartEntries.length > 0
         ? totalPrice
-        : (selectedFallbackProduct?.price || 20000) * fallbackQty;
+        : fallbackCalc?.subtotal ?? 40000;
+
+    const computedFree =
+      cartEntries.length > 0
+        ? totalFreeItems
+        : fallbackCalc?.freeQty ?? 0;
+
+    const computedSavings =
+      cartEntries.length > 0
+        ? totalSavings
+        : fallbackCalc?.totalSavings ?? 0;
+
+    const bonusLine =
+      computedFree > 0 ? `\n🎁 *Bonus Promo:* +${computedFree} item GRATIS` : "";
+    const savingsLine =
+      computedSavings > 0
+        ? `\n💸 *Total Hemat:* ${formatRupiah(computedSavings)}`
+        : "";
 
     const message = `*PESANAN BARU - HYDRO MALANG*
 ----------------------------------
@@ -79,9 +123,9 @@ export default function OrderForm({
 ⏰ *Waktu Antar:* ${deliveryTime}
 
 📦 *Detail Pesanan:*
-${orderLines}
+${orderLines}${bonusLine}${savingsLine}
 
-💰 *Total:* ${formatRupiah(computedTotal)}
+💰 *Total Bayar:* ${formatRupiah(computedTotal)}
 📝 *Catatan:* ${notes || "-"}
 ----------------------------------
 Mohon konfirmasi pengantaran. Terima kasih!`;
@@ -120,7 +164,11 @@ Mohon konfirmasi pengantaran. Terima kasih!`;
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-slate-400">Estimasi Sampai (GMA)</span>
-                <span className="font-bold text-emerald-400">10–20 Menit</span>
+                <span className="font-bold text-emerald-400">{deliveryEstimate}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-400">Jam Operasional</span>
+                <span className="font-bold text-white">{operationalHours}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-slate-400">Pembayaran</span>
@@ -216,77 +264,173 @@ Mohon konfirmasi pengantaran. Terima kasih!`;
 
                     {cartEntries.length > 0 ? (
                       <div className="rounded-xl border border-slate-200 divide-y divide-slate-100">
-                        {cartEntries.map((entry) => (
-                          <div
-                            key={entry.product.id}
-                            className="p-3 flex items-center justify-between gap-3"
-                          >
-                            <div className="min-w-0">
-                              <div className="text-xs font-bold text-slate-900 truncate">
-                                {entry.product.name}
+                        {cartEntries.map((entry) => {
+                          const disc = getDiscountInfo(
+                            entry.product.price,
+                            entry.product.original_price
+                          );
+                          const promo = getPromoInfo(
+                            entry.product,
+                            entry.quantity
+                          );
+                          return (
+                            <div
+                              key={entry.product.id}
+                              className="p-3 flex items-center justify-between gap-3"
+                            >
+                              <div className="min-w-0">
+                                <div className="text-xs font-bold text-slate-900 truncate">
+                                  {entry.product.name}
+                                </div>
+                                <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5">
+                                  <span>
+                                    {formatRupiah(entry.product.price)}{" "}
+                                    {entry.product.unit}
+                                  </span>
+                                  {disc.hasDiscount && (
+                                    <span className="line-through text-slate-400">
+                                      {formatRupiah(disc.originalPrice)}
+                                    </span>
+                                  )}
+                                  {entry.freeQty > 0 && (
+                                    <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[10px]">
+                                      +{entry.freeQty} Gratis (Kirim{" "}
+                                      {entry.totalDeliveredQty})
+                                    </span>
+                                  )}
+                                  {entry.promoDiscount > 0 && (
+                                    <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[10px]">
+                                      Diskon -{formatRupiah(entry.promoDiscount)}
+                                    </span>
+                                  )}
+                                  {promo.hasPromo &&
+                                    entry.freeQty === 0 &&
+                                    entry.promoDiscount === 0 && (
+                                      <span className="text-emerald-600 font-semibold text-[10px]">
+                                        • Tambah {promo.remainingForNextFree} lagi{" "}
+                                        {promo.promoType === "discount_amount"
+                                          ? `diskon ${formatRupiah(promo.discountPerSet)}`
+                                          : `gratis ${promo.freePerSet}`}
+                                      </span>
+                                    )}
+                                </div>
                               </div>
-                              <div className="text-[11px] text-slate-500">
-                                {formatRupiah(entry.product.price)} {entry.product.unit}
+                              <div className="flex items-center gap-2 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => addItem(entry.product.id, -1)}
+                                  className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
+                                >
+                                  −
+                                </button>
+                                <span className="w-6 text-center text-xs font-extrabold">
+                                  {entry.quantity}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => addItem(entry.product.id, 1)}
+                                  className="w-7 h-7 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs cursor-pointer"
+                                >
+                                  +
+                                </button>
                               </div>
                             </div>
-                            <div className="flex items-center gap-2 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => addItem(entry.product.id, -1)}
-                                className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
-                              >
-                                −
-                              </button>
-                              <span className="w-6 text-center text-xs font-extrabold">
-                                {entry.quantity}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => addItem(entry.product.id, 1)}
-                                className="w-7 h-7 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs cursor-pointer"
-                              >
-                                +
-                              </button>
+                          );
+                        })}
+                        <div className="p-3 bg-slate-50 space-y-1">
+                          {totalFreeItems > 0 && (
+                            <div className="flex items-center justify-between text-xs font-bold text-emerald-700">
+                              <span>Bonus Promo Gratis</span>
+                              <span>+{totalFreeItems} item</span>
                             </div>
+                          )}
+                          {totalSavings > 0 && (
+                            <div className="flex items-center justify-between text-xs font-bold text-rose-600">
+                              <span>Total Hemat</span>
+                              <span>{formatRupiah(totalSavings)}</span>
+                            </div>
+                          )}
+                          <div className="flex items-center justify-between text-xs font-extrabold">
+                            <span className="text-slate-600">
+                              Total (Gratis Ongkir)
+                            </span>
+                            <span className="text-base text-emerald-600">
+                              {formatRupiah(totalPrice)}
+                            </span>
                           </div>
-                        ))}
-                        <div className="p-3 bg-slate-50 flex items-center justify-between text-xs font-extrabold">
-                          <span className="text-slate-600">Total (Gratis Ongkir)</span>
-                          <span className="text-base text-emerald-600">
-                            {formatRupiah(totalPrice)}
-                          </span>
                         </div>
                       </div>
                     ) : (
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                        <select
-                          value={fallbackProductId}
-                          onChange={(e) => setFallbackProductId(e.target.value)}
-                          className="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-white focus:outline-hidden focus:border-sky-500"
-                        >
-                          {productOptions.map((p) => (
-                            <option key={p.id} value={p.id}>
-                              {p.name} — {formatRupiah(p.price)}
-                            </option>
-                          ))}
-                        </select>
-                        <div className="flex items-center justify-between px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50">
-                          <button
-                            type="button"
-                            onClick={() => setFallbackQty((q) => Math.max(1, q - 1))}
-                            className="w-7 h-7 rounded-lg bg-white border border-slate-200 font-bold text-xs cursor-pointer"
+                      <div className="space-y-2">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                          <select
+                            value={fallbackProductId}
+                            onChange={(e) =>
+                              setFallbackProductId(e.target.value)
+                            }
+                            className="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-white focus:outline-hidden focus:border-sky-500"
                           >
-                            −
-                          </button>
-                          <span className="text-xs font-extrabold">{fallbackQty}</span>
-                          <button
-                            type="button"
-                            onClick={() => setFallbackQty((q) => q + 1)}
-                            className="w-7 h-7 rounded-lg bg-sky-600 text-white font-bold text-xs cursor-pointer"
-                          >
-                            +
-                          </button>
+                            {productOptions.map((p) => {
+                              const pPromo = getPromoInfo(p, 0);
+                              return (
+                                <option key={p.id} value={p.id}>
+                                  {p.name} — {formatRupiah(p.price)}
+                                  {pPromo.hasPromo ? ` (${pPromo.label})` : ""}
+                                </option>
+                              );
+                            })}
+                          </select>
+                          <div className="flex items-center justify-between px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setFallbackQty((q) => Math.max(1, q - 1))
+                              }
+                              className="w-7 h-7 rounded-lg bg-white border border-slate-200 font-bold text-xs cursor-pointer"
+                            >
+                              −
+                            </button>
+                            <span className="text-xs font-extrabold">
+                              {fallbackQty}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setFallbackQty((q) => q + 1)}
+                              className="w-7 h-7 rounded-lg bg-sky-600 text-white font-bold text-xs cursor-pointer"
+                            >
+                              +
+                            </button>
+                          </div>
                         </div>
+                        {fallbackCalc && (
+                          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+                            <span className="text-slate-600 font-semibold">
+                              Subtotal: {formatRupiah(fallbackCalc.subtotal)}
+                              {fallbackCalc.freeQty > 0 && (
+                                <span className="ml-1.5 text-emerald-700 font-bold">
+                                  (+{fallbackCalc.freeQty} Gratis • Kirim{" "}
+                                  {fallbackCalc.totalDeliveredQty})
+                                </span>
+                              )}
+                              {fallbackCalc.promoDiscount > 0 && (
+                                <span className="ml-1.5 text-emerald-700 font-bold">
+                                  (Hemat -{formatRupiah(fallbackCalc.promoDiscount)})
+                                </span>
+                              )}
+                            </span>
+                            {fallbackCalc.promo.hasPromo &&
+                              fallbackCalc.freeQty === 0 &&
+                              fallbackCalc.promoDiscount === 0 && (
+                                <span className="text-[11px] font-semibold text-emerald-700">
+                                  Tambah {fallbackCalc.promo.remainingForNextFree}{" "}
+                                  lagi untuk{" "}
+                                  {fallbackCalc.promo.promoType === "discount_amount"
+                                    ? `diskon ${formatRupiah(fallbackCalc.promo.discountPerSet)}`
+                                    : `gratis ${fallbackCalc.promo.freePerSet}`}
+                                </span>
+                              )}
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>

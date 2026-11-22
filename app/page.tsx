@@ -56,6 +56,8 @@ export default async function Home() {
             products={products}
             waNumber={settings.wa_number}
             shopeeUrl={settings.shopee_url}
+            deliveryEstimate={settings.delivery_estimate}
+            operationalHours={settings.operational_hours}
           />
 
           <FAQSection faqs={faqs} shopeeUrl={settings.shopee_url} />

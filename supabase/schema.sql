@@ -6,6 +6,11 @@ create table if not exists public.products (
   name text not null,
   brand text not null default 'Cleo',
   price integer not null default 0,
+  original_price integer,
+  promo_type text not null default 'free_item',
+  promo_buy_qty integer not null default 0,
+  promo_free_qty integer not null default 0,
+  promo_discount_amount integer not null default 0,
   unit text not null default '/ galon',
   badge text not null default '',
   description text not null default '',
@@ -18,6 +23,13 @@ create table if not exists public.products (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Safe migrations for existing databases
+alter table public.products add column if not exists original_price integer;
+alter table public.products add column if not exists promo_type text not null default 'free_item';
+alter table public.products add column if not exists promo_buy_qty integer not null default 0;
+alter table public.products add column if not exists promo_free_qty integer not null default 0;
+alter table public.products add column if not exists promo_discount_amount integer not null default 0;
 
 create table if not exists public.brands (
   id text primary key,

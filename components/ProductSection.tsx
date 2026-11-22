@@ -6,6 +6,7 @@ import {
   DEFAULT_PRODUCTS,
   formatRupiah,
 } from "@/lib/defaults";
+import { getDiscountInfo, getPromoInfo } from "@/lib/promo";
 import type { Brand, Product } from "@/lib/types";
 import { useOrderCart } from "./OrderCartContext";
 
@@ -101,6 +102,8 @@ export default function ProductSection({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
           {products.map((prod) => {
             const qty = items[prod.id] || 0;
+            const discount = getDiscountInfo(prod.price, prod.original_price);
+            const promo = getPromoInfo(prod, qty);
 
             return (
               <div
@@ -113,11 +116,18 @@ export default function ProductSection({
                     : "border-slate-200/90 hover:border-sky-300 hover:shadow-md"
                 }`}
               >
-                {prod.popular && (
-                  <span className="absolute -top-2.5 left-4 bg-sky-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                    Terlaris
-                  </span>
-                )}
+                <div className="absolute -top-2.5 left-4 flex flex-wrap items-center gap-1.5">
+                  {prod.popular && (
+                    <span className="bg-sky-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                      Terlaris
+                    </span>
+                  )}
+                  {promo.hasPromo && (
+                    <span className="bg-emerald-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                      {promo.label}
+                    </span>
+                  )}
+                </div>
 
                 <div>
                   {/* Product Image */}
@@ -145,14 +155,26 @@ export default function ProductSection({
                   </div>
 
                   {/* Price */}
-                  <div className="mt-4 pt-3 border-t border-slate-100 flex items-baseline justify-between gap-2">
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-xl font-extrabold text-slate-900">
-                        {formatRupiah(prod.price)}
-                      </span>
-                      <span className="text-xs text-slate-500 font-medium">
-                        {prod.unit}
-                      </span>
+                  <div className="mt-4 pt-3 border-t border-slate-100 flex items-start justify-between gap-2">
+                    <div>
+                      {discount.hasDiscount && (
+                        <div className="flex items-center gap-1.5 mb-0.5">
+                          <span className="text-xs text-slate-400 line-through font-medium">
+                            {formatRupiah(discount.originalPrice)}
+                          </span>
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-600">
+                            -{discount.discountPercent}%
+                          </span>
+                        </div>
+                      )}
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-xl font-extrabold text-slate-900">
+                          {formatRupiah(prod.price)}
+                        </span>
+                        <span className="text-xs text-slate-500 font-medium">
+                          {prod.unit}
+                        </span>
+                      </div>
                     </div>
                     {!prod.in_stock && (
                       <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-600">
@@ -217,26 +239,39 @@ export default function ProductSection({
                       <span>Tambah ke Pesanan</span>
                     </button>
                   ) : (
-                    <div className="flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-xl p-1">
-                      <button
-                        type="button"
-                        onClick={() => addItem(prod.id, -1)}
-                        aria-label={`Kurangi ${prod.name}`}
-                        className="w-8 h-8 rounded-lg bg-white text-slate-700 hover:bg-slate-100 font-bold flex items-center justify-center shadow-2xs cursor-pointer"
-                      >
-                        −
-                      </button>
-                      <span className="text-sm font-extrabold text-emerald-800">
-                        {qty} item
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => addItem(prod.id, 1)}
-                        aria-label={`Tambah ${prod.name}`}
-                        className="w-8 h-8 rounded-lg bg-emerald-600 text-white hover:bg-emerald-500 font-bold flex items-center justify-center shadow-2xs cursor-pointer"
-                      >
-                        +
-                      </button>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-xl p-1">
+                        <button
+                          type="button"
+                          onClick={() => addItem(prod.id, -1)}
+                          aria-label={`Kurangi ${prod.name}`}
+                          className="w-8 h-8 rounded-lg bg-white text-slate-700 hover:bg-slate-100 font-bold flex items-center justify-center shadow-2xs cursor-pointer"
+                        >
+                          −
+                        </button>
+                        <span className="text-sm font-extrabold text-emerald-800">
+                          {qty} item{promo.freeQty > 0 ? ` (+${promo.freeQty} gratis)` : ""}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => addItem(prod.id, 1)}
+                          aria-label={`Tambah ${prod.name}`}
+                          className="w-8 h-8 rounded-lg bg-emerald-600 text-white hover:bg-emerald-500 font-bold flex items-center justify-center shadow-2xs cursor-pointer"
+                        >
+                          +
+                        </button>
+                      </div>
+                      {promo.hasPromo && (
+                        <p className="text-[11px] text-center font-semibold text-emerald-700">
+                          {promo.promoType === "discount_amount"
+                            ? promo.promoDiscount > 0
+                              ? `Hemat promo -${formatRupiah(promo.promoDiscount)}`
+                              : `Tambah ${promo.remainingForNextFree} lagi untuk diskon ${formatRupiah(promo.discountPerSet)}`
+                            : promo.freeQty > 0
+                            ? `Bonus +${promo.freeQty} gratis (total kirim ${promo.totalDeliveredQty})`
+                            : `Tambah ${promo.remainingForNextFree} lagi untuk gratis ${promo.freePerSet}`}
+                        </p>
+                      )}
                     </div>
                   )}
                 </div>

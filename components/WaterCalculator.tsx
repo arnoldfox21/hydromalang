@@ -17,17 +17,18 @@ export default function WaterCalculator({
   const litersPerPersonDay = mode === "family" ? 2.2 : 1.2;
   const daysPerMonth = mode === "family" ? 30 : 22;
 
+  const targetProduct =
+    products.find((p) => p.in_stock && p.name.toLowerCase().includes("15l")) ||
+    products.find((p) => p.in_stock) ||
+    products[0];
+
   const totalLitersMonthly = Math.round(
     peopleCount * litersPerPersonDay * daysPerMonth
   );
   const gallonsMonthly = Math.max(1, Math.ceil(totalLitersMonthly / 15));
   const gallonsWeekly = Math.max(1, Math.ceil(gallonsMonthly / 4));
-  const estimatedCost = gallonsMonthly * 20000;
-
-  const targetProduct =
-    products.find((p) => p.in_stock && p.name.toLowerCase().includes("15l")) ||
-    products.find((p) => p.in_stock) ||
-    products[0];
+  const unitPrice = targetProduct?.price || 20000;
+  const estimatedCost = gallonsMonthly * unitPrice;
 
   const handleApplyToOrder = () => {
     if (targetProduct) {

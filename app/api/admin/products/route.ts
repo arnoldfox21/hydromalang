@@ -37,6 +37,51 @@ export async function GET() {
   return NextResponse.json({ products: data || [] });
 }
 
+function buildProductPayload(body: Record<string, unknown>, image: string) {
+  const rawOriginal = body.original_price;
+  const parsedOriginal =
+    rawOriginal !== null && rawOriginal !== undefined && rawOriginal !== ""
+      ? Math.round(Number(rawOriginal))
+      : null;
+  const original_price =
+    parsedOriginal !== null && Number.isFinite(parsedOriginal) && parsedOriginal > 0
+      ? parsedOriginal
+      : null;
+
+  const promo_type =
+    body.promo_type === "discount_amount" ? "discount_amount" : "free_item";
+  const promo_buy_qty = Math.max(0, Math.round(Number(body.promo_buy_qty) || 0));
+  const promo_free_qty =
+    promo_buy_qty > 0 && promo_type === "free_item"
+      ? Math.max(0, Math.round(Number(body.promo_free_qty) || 0))
+      : 0;
+  const promo_discount_amount =
+    promo_buy_qty > 0 && promo_type === "discount_amount"
+      ? Math.max(0, Math.round(Number(body.promo_discount_amount) || 0))
+      : 0;
+
+  return {
+    name: String(body.name || "").trim(),
+    brand: String(body.brand || "Cleo").trim(),
+    price: Math.max(0, Math.round(Number(body.price) || 0)),
+    original_price,
+    promo_type,
+    promo_buy_qty,
+    promo_free_qty,
+    promo_discount_amount,
+    unit: String(body.unit || "/ galon").trim(),
+    badge: String(body.badge || "").trim(),
+    description: String(body.description || "").trim(),
+    image,
+    popular: Boolean(body.popular),
+    in_stock: body.in_stock !== false,
+    features: Array.isArray(body.features) ? body.features : [],
+    wa_text: String(body.wa_text || "").trim(),
+    sort_order: Number(body.sort_order) || 0,
+    updated_at: new Date().toISOString(),
+  };
+}
+
 export async function POST(request: Request) {
   const { supabase, unauthorizedResponse } = await requireAdminSupabase();
   if (unauthorizedResponse || !supabase) return unauthorizedResponse!;
@@ -49,21 +94,12 @@ export async function POST(request: Request) {
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "")}-${Date.now().toString(36)}`;
 
+  const image = String(
+    body.image || "/images/products/cleo-galon-19L.png"
+  ).trim();
   const payload = {
     id,
-    name: String(body.name || "").trim(),
-    brand: String(body.brand || "Cleo").trim(),
-    price: Number(body.price) || 0,
-    unit: String(body.unit || "/ galon").trim(),
-    badge: String(body.badge || "").trim(),
-    description: String(body.description || "").trim(),
-    image: String(body.image || "/images/products/cleo-galon-19L.png").trim(),
-    popular: Boolean(body.popular),
-    in_stock: body.in_stock !== false,
-    features: Array.isArray(body.features) ? body.features : [],
-    wa_text: String(body.wa_text || "").trim(),
-    sort_order: Number(body.sort_order) || 0,
-    updated_at: new Date().toISOString(),
+    ...buildProductPayload(body, image),
   };
 
   const { data, error } = await supabase
@@ -99,21 +135,7 @@ export async function PUT(request: Request) {
     body.image || "/images/products/cleo-galon-19L.png"
   ).trim();
 
-  const payload = {
-    name: String(body.name || "").trim(),
-    brand: String(body.brand || "Cleo").trim(),
-    price: Number(body.price) || 0,
-    unit: String(body.unit || "/ galon").trim(),
-    badge: String(body.badge || "").trim(),
-    description: String(body.description || "").trim(),
-    image: newImage,
-    popular: Boolean(body.popular),
-    in_stock: body.in_stock !== false,
-    features: Array.isArray(body.features) ? body.features : [],
-    wa_text: String(body.wa_text || "").trim(),
-    sort_order: Number(body.sort_order) || 0,
-    updated_at: new Date().toISOString(),
-  };
+  const payload = buildProductPayload(body, newImage);
 
   const { data, error } = await supabase
     .from("products")
