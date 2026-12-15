@@ -16,7 +16,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   free_shipping_area: "Perumahan Graha Merjosari Asri",
   delivery_estimate: "10 - 20 Menit",
   operational_hours: "Setiap Hari: 07.00 - 21.00 WIB",
-  promo_badge: "Stok Resmi Cleo • Gratis Ongkir GMA (Min. Belanja Rp 50rb)",
+  promo_badge: "Stok Resmi Cleo • Antar Cepat 10–20 Menit",
 };
 
 export const DEFAULT_BRANDS: Brand[] = [
@@ -59,7 +59,7 @@ export const DEFAULT_BRANDS: Brand[] = [
 export const DEFAULT_PRODUCTS: Product[] = [
   {
     id: "cleo-kecil",
-    name: "Cleo Air Mineral Kecil",
+    name: "Cleo Air Murni 220ml",
     brand: "Cleo",
     price: 20000,
     original_price: null,
@@ -70,7 +70,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     unit: "/ paket",
     badge: "Cleo • Praktis & Higienis",
     description:
-      "Air mineral murni Cleo kemasan kecil yang higienis dan praktis. Sangat pas untuk kebutuhan tamu, bekal harian, rapat, atau acara keluarga.",
+      "Air murni demineral Cleo kemasan kecil yang higienis dan praktis. Sangat pas untuk kebutuhan tamu, bekal harian, rapat, atau acara keluarga.",
     image: "https://cdn.hydromalang.com/cleo-220ml.webp",
     popular: false,
     in_stock: true,
@@ -82,7 +82,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
       "Cocok untuk konsumsi tamu & keluarga",
     ],
     wa_text:
-      "Halo Hydro Malang, saya warga Graha Merjosari Asri ingin pesan *Cleo Air Mineral Kecil* (Rp 20.000).\n\nMohon konfirmasi ketersediaan dan pengantaran ke rumah saya. Terima kasih!",
+      "Halo Hydro Malang, saya warga Graha Merjosari Asri ingin pesan *Cleo Air Murni 220ml* (Rp 20.000).\n\nMohon konfirmasi ketersediaan dan pengantaran ke rumah saya. Terima kasih!",
     sort_order: 1,
   },
   {
@@ -174,11 +174,11 @@ export const DEFAULT_PRODUCTS: Product[] = [
 export const DEFAULT_COVERAGE_AREAS: CoverageAreaItem[] = [
   {
     id: "graha-merjosari-asri",
-    name: "Perumahan Graha Merjosari Asri (Aktif)",
+    name: "Perumahan Graha Merjosari Asri",
     note: "Pengantaran kurir langsung. Gratis ongkir untuk pembelian minimal Rp 50.000.",
     status: "TERSEDIA SEKARANG",
     is_primary: true,
-    sub_areas: ["Cluster Melati", "Cluster Anggrek", "Cluster Lavender"],
+    sub_areas: ["Seluruh Area Graha Merjosari Asri", "Cluster Melati & Sekitarnya"],
     estimate: "10 - 20 Menit",
     badge: "GRATIS ONGKIR MIN. 50RB",
     sort_order: 1,
@@ -243,7 +243,7 @@ export const DEFAULT_FAQS: FAQItem[] = [
     question:
       "Wilayah mana saja yang dijangkau dan apa syarat gratis ongkirnya?",
     answer:
-      "Pengantaran langsung via WhatsApp melayani warga Perumahan Graha Merjosari Asri (Cluster Melati, Anggrek, dan Lavender) dengan gratis ongkir untuk minimal pembelian Rp 50.000. Untuk belanja di bawah Rp 50.000, ongkir menyesuaikan dan dikonfirmasi via WhatsApp. Wilayah Malang lainnya dilayani via Shopee.",
+      "Pengantaran langsung via WhatsApp melayani warga Perumahan Graha Merjosari Asri dengan gratis ongkir untuk minimal pembelian Rp 50.000. Untuk belanja di bawah Rp 50.000, ongkir menyesuaikan dan dikonfirmasi via WhatsApp. Wilayah Malang lainnya dilayani via Shopee.",
     shopee_link: true,
     sort_order: 2,
   },

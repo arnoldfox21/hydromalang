@@ -113,10 +113,15 @@ export default function ProductSection({
                     />
                   </div>
 
-                  {/* Product Name */}
+                  {/* Product Name & Short Variant Label */}
                   <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-snug line-clamp-2">
                     {prod.name}
                   </h3>
+                  {prod.badge && (
+                    <p className="text-[11px] font-medium text-slate-500 mt-0.5 line-clamp-1">
+                      {prod.badge.replace(/^Cleo\s*•\s*/i, "")}
+                    </p>
+                  )}
 
                   {/* Price */}
                   <div className="mt-1.5 flex items-start justify-between gap-1">

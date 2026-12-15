@@ -11,11 +11,11 @@ export default function CoverageArea({
   const primary =
     coverageAreas.find((a) => a.is_primary) || DEFAULT_COVERAGE_AREAS[0];
   const activeRegion = {
-    name: primary.name,
+    name: primary.name.replace(/\s*\(Aktif\)\s*$/i, ""),
     subAreas:
       primary.sub_areas && primary.sub_areas.length > 0
         ? primary.sub_areas
-        : ["Cluster Melati", "Cluster Anggrek", "Cluster Lavender"],
+        : ["Seluruh Area Graha Merjosari Asri", "Cluster Melati & Sekitarnya"],
     estimate: primary.estimate || "10 - 20 Menit",
     badge: "GRATIS ONGKIR MIN. 50RB",
   };
@@ -30,10 +30,10 @@ export default function CoverageArea({
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-8">
           <span className="text-xs font-bold tracking-wider text-sky-600 uppercase">
-            Jangkauan &amp; Cara Pesan
+            Jangkauan Pengiriman
           </span>
           <h2 className="mt-1.5 text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Area Layanan &amp; Cara Pesan
+            Area Layanan &amp; Pengiriman
           </h2>
           <p className="mt-2 text-sm text-slate-600">
             Pengantaran langsung khusus warga Perumahan Graha Merjosari Asri, sementara area Malang lainnya dilayani via Shopee.
@@ -74,7 +74,7 @@ export default function CoverageArea({
                 <strong className="text-white">Rp 50.000</strong> (di bawah Rp 50.000 ongkir menyesuaikan).
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
                 {activeRegion.subAreas.map((area, idx) => (
                   <div
                     key={idx}

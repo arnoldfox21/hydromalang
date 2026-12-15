@@ -47,7 +47,7 @@ export default function HowItWorksStrip() {
     {
       num: "03",
       title: "Kurir Antar ke Rumah",
-      desc: "Pesanan diantar cepat 10–20 menit langsung ke depan rumah Anda (khusus antar barang).",
+      desc: "Pesanan diantar cepat 10–20 menit langsung ke depan rumah Anda.",
       svg: (
         <svg viewBox="0 0 64 64" className="w-12 h-12" fill="none" aria-hidden="true">
           <rect x="10" y="10" width="44" height="44" rx="14" className="fill-sky-50" />
@@ -66,7 +66,7 @@ export default function HowItWorksStrip() {
   ];
 
   return (
-    <section className="py-8 sm:py-12 bg-slate-50/70 border-y border-slate-100">
+    <section id="cara-pesan" className="py-8 sm:py-12 bg-slate-50/70 border-y border-slate-100">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
           <div>

@@ -53,22 +53,22 @@ export default function Footer({
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm">
               <li>
-                <a href="#beranda" className="hover:text-cyan-400 transition-colors">
+                <a href="/#beranda" className="hover:text-cyan-400 transition-colors">
                   Beranda
                 </a>
               </li>
               <li>
-                <a href="#produk" className="hover:text-cyan-400 transition-colors">
+                <a href="/#produk" className="hover:text-cyan-400 transition-colors">
                   Produk &amp; Harga
                 </a>
               </li>
               <li>
-                <a href="#wilayah" className="hover:text-cyan-400 transition-colors">
-                  Cara Pesan &amp; Wilayah
+                <a href="/#wilayah" className="hover:text-cyan-400 transition-colors">
+                  Area Layanan &amp; Pengiriman
                 </a>
               </li>
               <li>
-                <a href="#order-section" className="hover:text-cyan-400 transition-colors">
+                <a href="/#order-section" className="hover:text-cyan-400 transition-colors">
                   Form Pemesanan
                 </a>
               </li>
@@ -83,7 +83,7 @@ export default function Footer({
                 </a>
               </li>
               <li>
-                <a href="#faq" className="hover:text-cyan-400 transition-colors">
+                <a href="/#faq" className="hover:text-cyan-400 transition-colors">
                   FAQ
                 </a>
               </li>
@@ -161,7 +161,7 @@ export default function Footer({
             &copy; {new Date().getFullYear()} Hydro Malang. Hak Cipta Dilindungi Undang-Undang.
           </div>
           <div className="flex items-center gap-6">
-            <span className="text-slate-400">Penyedia Air Minum Mineral Populer Terpercaya</span>
+            <span className="text-slate-400">Agen Resmi Cleo • Graha Merjosari Asri, Malang</span>
           </div>
         </div>
       </div>

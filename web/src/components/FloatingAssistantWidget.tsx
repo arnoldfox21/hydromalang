@@ -200,6 +200,14 @@ export default function FloatingAssistantWidget() {
               </div>
             </div>
             <div className="flex items-center gap-1">
+              <a
+                href="https://wa.me/628133332112?text=Halo%20Hydro%20Malang,%20saya%20ingin%20bertanya%20atau%20pesan%20air%20minum%20Cleo."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-lg bg-emerald-600 px-2 py-1 text-[10px] font-bold text-white hover:bg-emerald-500 transition-colors"
+              >
+                Chat WA
+              </a>
               <button
                 type="button"
                 onClick={handleReset}

@@ -1,5 +1,6 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import Navbar from "../../components/Navbar";
 import { ARTICLES } from "../../lib/articles";
 import { DEFAULT_SETTINGS } from "../../lib/defaults";
 
@@ -60,34 +61,7 @@ const jsonLd = {
   jsonLd={jsonLd}
 >
   <div class="min-h-screen flex flex-col bg-white text-slate-900">
-    <!-- Compact Header -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-4">
-        <a href="/" class="flex items-center gap-2 shrink-0">
-          <img
-            src="https://cdn.hydromalang.com/logo.webp"
-            alt="Logo Hydro Malang"
-            width={120}
-            height={40}
-            class="h-9 sm:h-10 w-auto object-contain"
-          />
-        </a>
-        <div class="flex items-center gap-3">
-          <a
-            href="/artikel/"
-            class="text-xs sm:text-sm font-semibold text-slate-600 hover:text-sky-600 transition-colors"
-          >
-            Semua Artikel
-          </a>
-          <a
-            href="/#produk"
-            class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs sm:text-sm transition-colors"
-          >
-            Pesan Air
-          </a>
-        </div>
-      </div>
-    </header>
+    <Navbar client:load waNumber={DEFAULT_SETTINGS.wa_number} shopeeUrl={DEFAULT_SETTINGS.shopee_url} />
 
     <main class="flex-1 py-8 sm:py-12">
       <article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">

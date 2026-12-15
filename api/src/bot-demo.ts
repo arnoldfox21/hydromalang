@@ -92,13 +92,13 @@ const SCENARIOS: Record<BotDemoScenario, ScenarioConfig> = {
     botName: "Bot Toko Air & Retail",
     context: [
       "Nama toko: Hydro Malang (contoh skenario Depot Air / Toko Retail).",
-      "Produk: Cleo 19L isi ulang Rp 22.000, Cleo 19L + Galon Baru Rp 50.000, Cleo 15L Rp 20.000, Cleo 12.8L Rp 19.000, Cleo Kecil 220ml Rp 20.000/dus.",
+      "Produk: Cleo Air 12.8L Rp 19.000/galon, Cleo Air 15L Rp 20.000/galon, Cleo Air 19L + Galon Baru Rp 50.000/paket baru, Cleo Air Murni 220ml Rp 20.000/paket.",
       "Aturan Ongkir (WAJIB AKURAT): Jika total belanja >= Rp 50.000 (contoh Rp 50.000, Rp 60.000, Rp 66.000, Rp 88.000) maka ongkir GRATIS untuk area Perumahan Graha Merjosari Asri (estimasi antar 10-20 menit). Jika total belanja < Rp 50.000 maka ongkir menyesuaikan. Layanan hanya antar barang sampai rumah, tidak melayani pasang ke dispenser.",
       "Pembayaran: COD (bayar di tempat), QRIS, atau Transfer Bank.",
       "Tugas bot: Hitung total harga otomatis dengan tepat, cek syarat gratis ongkir >= Rp 50.000 dengan benar, dan minta konfirmasi nomor rumah + jam antar.",
     ].join(" "),
     fallbackReply:
-      "Halo kak! Terima kasih sudah chat *Demo Bot Toko*.\n\n• Cleo 19L isi ulang: *Rp 22.000*\n• Cleo 15L: *Rp 20.000*\n• Cleo 12.8L: *Rp 19.000*\n\nGratis ongkir minimal belanja *Rp 50.000*. Mau pesan berapa galon dan kirim ke blok/alamat mana ya kak?",
+      "Halo kak! Terima kasih sudah chat *Demo Bot Toko*.\n\n• Cleo Air 12.8L: *Rp 19.000*\n• Cleo Air 15L: *Rp 20.000*\n• Cleo Air 19L + Galon Baru: *Rp 50.000*\n• Cleo Air Murni 220ml: *Rp 20.000*\n\nGratis ongkir minimal belanja *Rp 50.000*. Mau pesan berapa dan kirim ke blok/alamat mana ya kak?",
   },
   cs: {
     botName: "Bot CS 24 Jam (Klinik & Jasa)",

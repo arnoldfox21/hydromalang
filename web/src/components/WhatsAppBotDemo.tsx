@@ -30,19 +30,19 @@ const SCENARIOS: Record<ScenarioId, ScenarioMeta> = {
     incomingNumber: "+62 812-3456-7890",
     subtitle: "Balas otomatis stok, total & ongkir",
     quickPrompts: [
-      "Pesan 3 galon Cleo 19L ke Blok C2",
+      "Pesan 3 galon Cleo 15L ke Blok C2",
       "Cleo 12.8L ready? Berapa harganya?",
       "Bisa bayar pakai QRIS?",
     ],
     scriptedMessages: [
       {
         sender: "user",
-        text: "Halo min, Cleo 19L isi ulang masih ready? Mau pesan 3 galon ke Blok B5.",
+        text: "Halo min, Cleo 15L masih ready? Mau pesan 3 galon ke Blok B5.",
         time: "09:12",
       },
       {
         sender: "bot",
-        text: "Halo kak! Stok *Cleo 19L isi ulang* ready ya 😊\n\nRingkasan pesanan:\n• 3x Cleo 19L @ Rp 22.000 = *Rp 66.000*\n• Ongkir Graha Merjosari Asri: *GRATIS* (min. Rp 50rb)\n\nMohon konfirmasi *nomor rumah & jam antar* ya kak (estimasi 10–20 menit).",
+        text: "Halo kak! Stok *Cleo Air 15L* ready ya 😊\n\nRingkasan pesanan:\n• 3x Cleo Air 15L @ Rp 20.000 = *Rp 60.000*\n• Ongkir Graha Merjosari Asri: *GRATIS* (min. Rp 50rb)\n\nMohon konfirmasi *nomor rumah & jam antar* ya kak (estimasi 10–20 menit).",
         time: "09:12",
       },
       {
@@ -52,7 +52,7 @@ const SCENARIOS: Record<ScenarioId, ScenarioMeta> = {
       },
       {
         sender: "bot",
-        text: "Siap kak, dicatat ke *Blok B5 No. 12*! Sebagai info, kurir kami hanya melayani *antar barang sampai rumah* (belum termasuk pasang ke dispenser).\n\nTotal tagihan *Rp 66.000* (COD/QRIS). Kurir segera meluncur 🚀",
+        text: "Siap kak, dicatat ke *Blok B5 No. 12*! Sebagai info, kurir kami hanya melayani *antar barang sampai rumah* (belum termasuk pasang ke dispenser).\n\nTotal tagihan *Rp 60.000* (COD/QRIS). Kurir segera meluncur 🚀",
         time: "09:13",
       },
     ],

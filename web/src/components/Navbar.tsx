@@ -3,11 +3,11 @@ import { useState } from "react";
 const SHOPEE_URL = "https://shopee.co.id/hydromalang";
 
 const navLinks = [
-  { name: "Produk", href: "#produk" },
-  { name: "Cara Pesan", href: "#wilayah" },
+  { name: "Produk", href: "/#produk" },
+  { name: "Cara Pesan", href: "/#cara-pesan" },
   { name: "Artikel", href: "/artikel/" },
   { name: "Tentang", href: "/tentang-kami/" },
-  { name: "FAQ", href: "#faq" },
+  { name: "FAQ", href: "/#faq" },
 ];
 
 export default function Navbar({
@@ -25,7 +25,7 @@ export default function Navbar({
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-16">
           {/* Logo */}
-          <a href="#beranda" className="flex items-center gap-2 group shrink-0">
+          <a href="/" className="flex items-center gap-2 group shrink-0">
             <img
               src="https://cdn.hydromalang.com/logo.webp"
               alt="Logo Hydro Malang"
@@ -59,19 +59,7 @@ export default function Navbar({
               <span>Bot WA</span>
             </a>
             <a
-              href={shopeeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-slate-600 hover:text-orange-600 hover:bg-orange-50 font-semibold text-xs transition-colors"
-            >
-              <span>Shopee</span>
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-              </svg>
-            </a>
-
-            <a
-              href="#order-section"
+              href="/#order-section"
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs sm:text-sm shadow-xs transition-colors"
             >
               <span>Pesan Sekarang</span>
@@ -81,7 +69,7 @@ export default function Navbar({
           {/* Mobile Quick Actions */}
           <div className="flex md:hidden items-center gap-2">
             <a
-              href="#produk"
+              href="/#produk"
               className="px-3.5 py-1.5 rounded-xl bg-sky-600 active:scale-95 text-white font-bold text-xs shadow-2xs transition-transform"
             >
               Pesan

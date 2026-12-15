@@ -1,5 +1,5 @@
 export default function Hero({
-  promoBadge = "Stok Resmi Cleo • Gratis Ongkir GMA (Min. Belanja Rp 50rb)",
+  promoBadge = "Stok Resmi Cleo • Antar Cepat 10–20 Menit",
   shopeeUrl = "https://shopee.co.id/hydromalang",
 }: {
   promoBadge?: string;
@@ -35,7 +35,7 @@ export default function Hero({
             <div className="flex items-center gap-4 lg:block">
               <div className="flex-1 space-y-2.5">
                 <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15]">
-                  Air Mineral Cleo Asli,{" "}
+                  Air Murni Cleo Asli,{" "}
                   <span className="text-sky-600">Diantar Cepat</span> ke Rumah
                 </h1>
                 <p className="text-sm sm:text-base lg:text-lg text-slate-600 max-w-xl leading-relaxed">

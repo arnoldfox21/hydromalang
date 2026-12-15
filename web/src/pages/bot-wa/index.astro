@@ -1,5 +1,6 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import WhatsAppBotDemo from "../../components/WhatsAppBotDemo";
 import { DEFAULT_PRODUCTS, DEFAULT_SETTINGS } from "../../lib/defaults";
@@ -161,35 +162,7 @@ const jsonLd = {
   canonical="https://hydromalang.com/bot-wa/"
   jsonLd={jsonLd}
 >
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-4">
-      <a href="/" class="flex items-center gap-2">
-        <img
-          src="https://cdn.hydromalang.com/logo.webp"
-          alt="Logo Hydro Malang"
-          width={120}
-          height={40}
-          class="h-9 w-auto object-contain"
-        />
-      </a>
-      <nav class="flex items-center gap-4 text-xs sm:text-sm font-semibold">
-        <a href="/" class="text-slate-600 hover:text-sky-600 transition-colors">
-          Beranda
-        </a>
-        <a href="#paket-harga" class="text-slate-600 hover:text-sky-600 transition-colors">
-          Harga
-        </a>
-        <a
-          href={`https://wa.me/${waNumber}?text=${encodeURIComponent("Halo Hydro Malang, saya mau konsultasi layanan Bot WhatsApp AI.")}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-colors"
-        >
-          Konsultasi WA
-        </a>
-      </nav>
-    </div>
-  </header>
+  <Navbar client:load waNumber={waNumber} shopeeUrl={DEFAULT_SETTINGS.shopee_url} />
 
   <main>
     <!-- Hero + Live Demo Above the Fold -->
