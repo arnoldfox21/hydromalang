@@ -413,8 +413,10 @@ app.post("/api/admin/upload", async (c) => {
     }
 
     const requestOrigin = new URL(c.req.url).origin;
-    const publicBaseUrl = process.env.PUBLIC_API_URL || requestOrigin;
-    const saved = await saveUploadedFile(file, publicBaseUrl);
+    const saved = await saveUploadedFile(file, {
+      cdnBaseUrl: process.env.PUBLIC_CDN_URL,
+      apiBaseUrl: process.env.PUBLIC_API_URL || requestOrigin,
+    });
 
     return c.json({ url: saved.url, path: `/uploads/${saved.filename}` });
   } catch (err) {

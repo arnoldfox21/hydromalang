@@ -12,6 +12,7 @@ services:
       DB_PATH: "/app/data/hydromalang.db"
       UPLOAD_DIR: "/app/uploads"
       PUBLIC_API_URL: "${PUBLIC_API_URL:-http://localhost:3010}"
+      PUBLIC_CDN_URL: "${PUBLIC_CDN_URL:-}"
       CORS_ORIGIN: "${CORS_ORIGIN:-*}"
       ADMIN_EMAIL: "${ADMIN_EMAIL:-admin@hydromalang.com}"
       ADMIN_PASSWORD: "${ADMIN_PASSWORD:-hydromalang123}"

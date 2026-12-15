@@ -25,7 +25,7 @@ const EXT_MIME: Record<string, string> = {
 
 export async function saveUploadedFile(
   file: File,
-  publicBaseUrl: string
+  options: { cdnBaseUrl?: string; apiBaseUrl: string }
 ): Promise<{ filename: string; url: string }> {
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
   const filename = `${Date.now().toString(36)}-${safeName}`;
@@ -34,19 +34,35 @@ export async function saveUploadedFile(
   const arrayBuffer = await file.arrayBuffer();
   fs.writeFileSync(targetPath, Buffer.from(arrayBuffer));
 
-  const cleanBase = publicBaseUrl.replace(/\/+$/, "");
+  const cleanCdn = (options.cdnBaseUrl || "").trim().replace(/\/+$/, "");
+  if (cleanCdn) {
+    return {
+      filename,
+      url: `${cleanCdn}/${filename}`,
+    };
+  }
+
+  const cleanApi = options.apiBaseUrl.trim().replace(/\/+$/, "");
   return {
     filename,
-    url: `${cleanBase}/uploads/${filename}`,
+    url: `${cleanApi}/uploads/${filename}`,
   };
 }
 
 export function deleteUploadedFileByUrl(url: string | null | undefined): void {
   if (!url) return;
-  const idx = url.indexOf("/uploads/");
-  if (idx === -1) return;
 
-  const rawFilename = url.slice(idx + "/uploads/".length).split("?")[0];
+  let rawFilename = "";
+  const cleanCdn = (process.env.PUBLIC_CDN_URL || "").trim().replace(/\/+$/, "");
+  if (cleanCdn && url.startsWith(`${cleanCdn}/`)) {
+    rawFilename = url.slice(cleanCdn.length + 1).split("?")[0];
+  } else {
+    const idx = url.indexOf("/uploads/");
+    if (idx !== -1) {
+      rawFilename = url.slice(idx + "/uploads/".length).split("?")[0];
+    }
+  }
+
   const safeFilename = path.basename(rawFilename);
   if (!safeFilename) return;
 
