@@ -43,8 +43,9 @@ const packages = [
     name: "Custom / Enterprise",
     price: "Mulai Rp 1.200.000",
     period: "/ proyek atau bulan",
-    badge: "Integrasi Sistem",
+    badge: "Segera Hadir",
     featured: false,
+    comingSoon: true,
     features: [
       "Integrasi API / database / booking / CRM internal",
       "Multi-skenario alur transaksi & webhook",
@@ -63,7 +64,7 @@ const faqs = [
   },
   {
     q: "Apakah bisa disambungkan ke katalog produk atau database stok toko saya?",
-    a: "Bisa. Pada paket Bisnis dan Custom, bot membaca daftar produk, harga, promo, serta aturan ongkir langsung dari database sehingga harga yang dijawab bot selalu sinkron dengan sistem Anda.",
+    a: "Bisa. Pada paket Bisnis, bot membaca daftar produk, harga, promo, serta aturan ongkir langsung dari database sehingga harga yang dijawab bot selalu sinkron dengan sistem Anda.",
   },
   {
     q: "Bagaimana jika pelanggan bertanya hal di luar bisnis (politik, spam, atau prompt aneh)?",
@@ -112,12 +113,6 @@ const jsonLd = {
             "@type": "Offer",
             name: "Paket Bisnis AI Katalog",
             price: "499000",
-            priceCurrency: "IDR",
-          },
-          {
-            "@type": "Offer",
-            name: "Paket Custom Enterprise",
-            price: "1200000",
             priceCurrency: "IDR",
           },
         ],
@@ -287,7 +282,9 @@ const jsonLd = {
               class={`rounded-2xl p-6 flex flex-col justify-between border ${
                 pkg.featured
                   ? "border-emerald-500 bg-emerald-50/40 shadow-md ring-1 ring-emerald-500/20"
-                  : "border-slate-200 bg-white shadow-2xs"
+                  : pkg.comingSoon
+                    ? "border-slate-200 bg-slate-50/70 opacity-85"
+                    : "border-slate-200 bg-white shadow-2xs"
               }`}
             >
               <div>
@@ -295,7 +292,9 @@ const jsonLd = {
                   class={`inline-block px-2.5 py-1 rounded-full text-[11px] font-bold ${
                     pkg.featured
                       ? "bg-emerald-600 text-white"
-                      : "bg-slate-100 text-slate-700"
+                      : pkg.comingSoon
+                        ? "bg-amber-100 text-amber-800"
+                        : "bg-slate-100 text-slate-700"
                   }`}
                 >
                   {pkg.badge}
@@ -322,18 +321,28 @@ const jsonLd = {
                 </ul>
               </div>
 
-              <a
-                href={`https://wa.me/${waNumber}?text=${encodeURIComponent(pkg.waMessage)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                class={`mt-6 inline-flex items-center justify-center w-full py-3 rounded-xl font-bold text-xs sm:text-sm transition-colors ${
-                  pkg.featured
-                    ? "bg-emerald-600 hover:bg-emerald-500 text-white"
-                    : "bg-slate-900 hover:bg-slate-800 text-white"
-                }`}
-              >
-                Pilih {pkg.name} via WhatsApp
-              </a>
+              {pkg.comingSoon ? (
+                <button
+                  type="button"
+                  disabled
+                  class="mt-6 inline-flex items-center justify-center w-full py-3 rounded-xl font-bold text-xs sm:text-sm bg-slate-200 text-slate-500 cursor-not-allowed"
+                >
+                  Segera Hadir
+                </button>
+              ) : (
+                <a
+                  href={`https://wa.me/${waNumber}?text=${encodeURIComponent(pkg.waMessage)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class={`mt-6 inline-flex items-center justify-center w-full py-3 rounded-xl font-bold text-xs sm:text-sm transition-colors ${
+                    pkg.featured
+                      ? "bg-emerald-600 hover:bg-emerald-500 text-white"
+                      : "bg-slate-900 hover:bg-slate-800 text-white"
+                  }`}
+                >
+                  Pilih {pkg.name} via WhatsApp
+                </a>
+              )}
             </div>
           ))}
         </div>

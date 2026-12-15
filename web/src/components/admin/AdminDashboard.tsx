@@ -5,6 +5,7 @@ import BrandManager from "./BrandManager";
 import ContentManager from "./ContentManager";
 import ProductManager from "./ProductManager";
 import SettingsManager from "./SettingsManager";
+import WaBotManager from "./WaBotManager";
 
 interface AdminDashboardProps {
   userEmail: string;
@@ -13,7 +14,7 @@ interface AdminDashboardProps {
   initialData: SiteData;
 }
 
-type TabKey = "products" | "brands" | "settings" | "content";
+type TabKey = "products" | "brands" | "settings" | "content" | "wabot";
 
 export default function AdminDashboard({
   userEmail,
@@ -66,6 +67,7 @@ export default function AdminDashboard({
     { key: "brands", label: `Merek (${data.brands.length})` },
     { key: "settings", label: "Pengaturan Toko" },
     { key: "content", label: "Wilayah & FAQ" },
+    { key: "wabot", label: "Bot WA" },
   ];
 
   return (
@@ -198,6 +200,8 @@ export default function AdminDashboard({
             onNotify={notify}
           />
         )}
+
+        {tab === "wabot" && <WaBotManager onNotify={notify} />}
       </main>
     </div>
   );

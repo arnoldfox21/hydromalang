@@ -628,6 +628,54 @@ app.delete("/api/admin/upload", async (c) => {
   }
 });
 
+// Proxy Admin Wabot management requests to internal wabot service
+app.all("/api/admin/wabot/*", async (c) => {
+  const wabotBaseUrl = (process.env.WABOT_BASE_URL || "http://wabot:3002").replace(/\/+$/, "");
+  const internalSecret = (
+    process.env.WABOT_INTERNAL_SECRET ||
+    process.env.JWT_SECRET ||
+    "hydromalang-dev-secret-change-in-prod"
+  ).trim();
+
+  const url = new URL(c.req.url);
+  const subPath = url.pathname.replace(/^\/api\/admin\/wabot\/?/, "");
+  const targetUrl = `${wabotBaseUrl}/internal/${subPath}${url.search}`;
+
+  const method = c.req.method.toUpperCase();
+  const hasBody = method !== "GET" && method !== "HEAD" && method !== "OPTIONS";
+  const bodyText = hasBody ? await c.req.text() : undefined;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+
+  try {
+    const upstream = await fetch(targetUrl, {
+      method,
+      headers: {
+        "X-Internal-Secret": internalSecret,
+        ...(bodyText ? { "Content-Type": c.req.header("Content-Type") || "application/json" } : {}),
+      },
+      body: bodyText || undefined,
+      signal: controller.signal,
+    });
+
+    const responseText = await upstream.text();
+    const contentType = upstream.headers.get("Content-Type") || "application/json";
+    return new Response(responseText, {
+      status: upstream.status,
+      headers: { "Content-Type": contentType },
+    });
+  } catch (err) {
+    console.warn("[Wabot Proxy] Upstream error:", err instanceof Error ? err.message : err);
+    return c.json(
+      { error: "Layanan Bot WhatsApp sedang tidak dapat dihubungi." },
+      503
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+});
+
 const port = Number(process.env.PORT) || 3001;
 serve({ fetch: app.fetch, port }, (info) => {
   console.log(`[Hydro Malang API] Listening on http://0.0.0.0:${info.port}`);
