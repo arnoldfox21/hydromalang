@@ -1,0 +1,396 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Footer from "../../components/Footer";
+import WhatsAppBotDemo from "../../components/WhatsAppBotDemo";
+import { DEFAULT_PRODUCTS, DEFAULT_SETTINGS } from "../../lib/defaults";
+
+const waNumber = DEFAULT_SETTINGS.wa_number;
+
+const packages = [
+  {
+    name: "Starter UMKM",
+    price: "Rp 199.000",
+    period: "/ bulan",
+    badge: "Cocok untuk Toko & Depot Baru",
+    featured: false,
+    features: [
+      "1 Nomor WhatsApp aktif 24/7",
+      "Balas FAQ & info produk otomatis",
+      "Guardrail anti-ngelantur (aman dari topik luar)",
+      "Dibantu setup awal & panduan pakai",
+    ],
+    waMessage:
+      "Halo Hydro Malang, saya tertarik paket *Bot WhatsApp Starter (Rp 199rb/bln)*. Mohon info lanjut dan cara aktivasi.",
+  },
+  {
+    name: "Bisnis (AI Katalog)",
+    price: "Rp 499.000",
+    period: "/ bulan",
+    badge: "Paling Populer",
+    featured: true,
+    features: [
+      "Semua fitur paket Starter",
+      "Baca katalog harga & stok dari database live",
+      "Hitung total belanja + cek gratis ongkir otomatis",
+      "Format rekap order siap kirim ke kurir/admin",
+      "Prioritas support & penyesuaian prompt",
+    ],
+    waMessage:
+      "Halo Hydro Malang, saya tertarik paket *Bot WhatsApp Bisnis (Rp 499rb/bln)* yang bisa baca katalog & hitung total otomatis.",
+  },
+  {
+    name: "Custom / Enterprise",
+    price: "Mulai Rp 1.200.000",
+    period: "/ proyek atau bulan",
+    badge: "Integrasi Sistem",
+    featured: false,
+    features: [
+      "Integrasi API / database / booking / CRM internal",
+      "Multi-skenario alur transaksi & webhook",
+      "Dedicated server VPS & monitoring performa",
+      "Konsultasi arsitektur & SLA khusus",
+    ],
+    waMessage:
+      "Halo Hydro Malang, saya ingin konsultasi *Bot WhatsApp Custom / Enterprise* untuk integrasi sistem bisnis kami.",
+  },
+];
+
+const faqs = [
+  {
+    q: "Apakah Bot WhatsApp ini benar-benar pakai AI dan tidak kaku seperti menu angka 1/2/3?",
+    a: "Ya. Bot memahami bahasa natural pelanggan Indonesia (termasuk singkatan, tanya stok sekaligus alamat, atau hitung total pesanan) sambil tetap mengikuti aturan bisnis Anda lewat guardrail ketat.",
+  },
+  {
+    q: "Apakah bisa disambungkan ke katalog produk atau database stok toko saya?",
+    a: "Bisa. Pada paket Bisnis dan Custom, bot membaca daftar produk, harga, promo, serta aturan ongkir langsung dari database sehingga harga yang dijawab bot selalu sinkron dengan sistem Anda.",
+  },
+  {
+    q: "Bagaimana jika pelanggan bertanya hal di luar bisnis (politik, spam, atau prompt aneh)?",
+    a: "Bot dilengkapi guardrail berlapis untuk menolak pertanyaan di luar konteks bisnis secara sopan dan mengarahkan pelanggan kembali ke pemesanan atau layanan Anda.",
+  },
+  {
+    q: "Berapa lama proses pemasangan sampai Bot WhatsApp siap dipakai?",
+    a: "Untuk paket Starter dan Bisnis, umumnya siap dalam 1–3 hari kerja setelah daftar produk, FAQ, dan alur pemesanan Anda kami terima.",
+  },
+  {
+    q: "Apakah tersedia live demo sebelum berlangganan?",
+    a: "Anda bisa langsung mencoba simulasi layar WhatsApp di halaman ini (baik mode skenario otomatis maupun mengetik pertanyaan Anda sendiri) sebelum menghubungi kami via WhatsApp.",
+  },
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Service",
+      name: "Jasa Pembuatan Bot WhatsApp AI Otomatis",
+      serviceType: "WhatsApp Business AI Chatbot & Automation",
+      provider: {
+        "@type": "Organization",
+        name: "Hydro Malang",
+        url: "https://hydromalang.com",
+        telephone: `+${waNumber}`,
+      },
+      areaServed: {
+        "@type": "Country",
+        name: "Indonesia",
+      },
+      description:
+        "Jasa pembuatan Bot WhatsApp AI untuk UMKM, toko retail, depot air, klinik, dan kost di Indonesia. Balas chat 24 jam otomatis, hitung total & ongkir, serta integrasi katalog.",
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "Paket Layanan Bot WhatsApp AI",
+        itemListElement: [
+          {
+            "@type": "Offer",
+            name: "Paket Starter UMKM",
+            price: "199000",
+            priceCurrency: "IDR",
+          },
+          {
+            "@type": "Offer",
+            name: "Paket Bisnis AI Katalog",
+            price: "499000",
+            priceCurrency: "IDR",
+          },
+          {
+            "@type": "Offer",
+            name: "Paket Custom Enterprise",
+            price: "1200000",
+            priceCurrency: "IDR",
+          },
+        ],
+      },
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: faqs.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.a,
+        },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Beranda",
+          item: "https://hydromalang.com/",
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Layanan Bot WhatsApp AI",
+          item: "https://hydromalang.com/bot-wa/",
+        },
+      ],
+    },
+  ],
+};
+---
+
+<Layout
+  title="Jasa Bot WhatsApp AI Otomatis 24 Jam & Live Demo | Hydro Malang"
+  description="Jasa pembuatan Bot WhatsApp AI untuk UMKM, toko, depot air, klinik & kost di Indonesia. Coba langsung Live Demo layar WhatsApp di halaman ini. Mulai Rp 199rb/bulan."
+  keywords="jasa bot whatsapp ai, bot whatsapp otomatis, chatbot whatsapp umkm indonesia, harga bot whatsapp bisnis, auto reply whatsapp ai malang"
+  canonical="https://hydromalang.com/bot-wa/"
+  jsonLd={jsonLd}
+>
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2">
+        <img
+          src="https://cdn.hydromalang.com/logo.webp"
+          alt="Logo Hydro Malang"
+          width={120}
+          height={40}
+          class="h-9 w-auto object-contain"
+        />
+      </a>
+      <nav class="flex items-center gap-4 text-xs sm:text-sm font-semibold">
+        <a href="/" class="text-slate-600 hover:text-sky-600 transition-colors">
+          Beranda
+        </a>
+        <a href="#paket-harga" class="text-slate-600 hover:text-sky-600 transition-colors">
+          Harga
+        </a>
+        <a
+          href={`https://wa.me/${waNumber}?text=${encodeURIComponent("Halo Hydro Malang, saya mau konsultasi layanan Bot WhatsApp AI.")}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-colors"
+        >
+          Konsultasi WA
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero + Live Demo Above the Fold -->
+    <section class="py-8 sm:py-14 bg-linear-to-b from-emerald-50/70 via-white to-white">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div class="lg:col-span-6 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100/80 border border-emerald-200 text-emerald-800 text-xs font-bold">
+              <span class="h-2 w-2 rounded-full bg-emerald-600 animate-pulse" />
+              <span>Live Demo Aktif • Coba Ketik Langsung di Layar WA</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15]">
+              Bot WhatsApp AI yang{" "}
+              <span class="text-emerald-600">Siap Jualan &amp; Layani CS</span>{" "}
+              24 Jam
+            </h1>
+
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
+              Balas chat pelanggan dalam hitungan detik dengan bahasa Indonesia yang natural. Bisa cek katalog harga, hitung total + ongkir otomatis, catat jadwal booking, dan tetap aman pakai guardrail bisnis.
+            </p>
+
+            <div class="grid grid-cols-3 gap-2.5 pt-1">
+              <div class="rounded-xl bg-white border border-slate-200 p-3 shadow-2xs">
+                <div class="text-base sm:text-lg font-extrabold text-emerald-600">&lt; 3 dtk</div>
+                <div class="text-[11px] font-semibold text-slate-600">Kecepatan Balas</div>
+              </div>
+              <div class="rounded-xl bg-white border border-slate-200 p-3 shadow-2xs">
+                <div class="text-base sm:text-lg font-extrabold text-sky-600">24 / 7</div>
+                <div class="text-[11px] font-semibold text-slate-600">Aktif Nonstop</div>
+              </div>
+              <div class="rounded-xl bg-white border border-slate-200 p-3 shadow-2xs">
+                <div class="text-base sm:text-lg font-extrabold text-slate-900">Rp 199rb</div>
+                <div class="text-[11px] font-semibold text-slate-600">Mulai / Bulan</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <a
+                href="#paket-harga"
+                class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-sm transition-colors"
+              >
+                Lihat Paket &amp; Harga
+              </a>
+              <a
+                href={`https://wa.me/${waNumber}?text=${encodeURIComponent("Halo Hydro Malang, saya sudah coba Live Demo Bot WA dan ingin konsultasi untuk bisnis saya.")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-5 py-3 rounded-xl bg-white border border-slate-200 hover:border-emerald-400 text-slate-700 font-bold text-sm transition-colors"
+              >
+                Chat Konsultasi Gratis ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6">
+            <WhatsAppBotDemo client:load />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Keunggulan -->
+    <section class="py-10 sm:py-14 bg-slate-50/70 border-y border-slate-100">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-8">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">
+            Kenapa Bot WA AI?
+          </span>
+          <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-slate-900">
+            Bukan Sekadar Auto-Reply Menu Angka Kaku
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="rounded-2xl bg-white border border-slate-200 p-5 space-y-2">
+            <div class="text-sm font-extrabold text-slate-900">Paham Bahasa Natural</div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Pelanggan cukup chat santai seperti ke admin manusia, tanpa harus mengetik format angka 1, 2, atau 3.
+            </p>
+          </div>
+          <div class="rounded-2xl bg-white border border-slate-200 p-5 space-y-2">
+            <div class="text-sm font-extrabold text-slate-900">Hitung Total &amp; Ongkir</div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Terhubung ke katalog produk dan aturan ongkir toko Anda untuk menghitung estimasi tagihan secara otomatis.
+            </p>
+          </div>
+          <div class="rounded-2xl bg-white border border-slate-200 p-5 space-y-2">
+            <div class="text-sm font-extrabold text-slate-900">Guardrail Anti-Ngelantur</div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Dibatasi khusus konteks bisnis Anda. Tidak mengarang harga dan menolak topik di luar layanan secara sopan.
+            </p>
+          </div>
+          <div class="rounded-2xl bg-white border border-slate-200 p-5 space-y-2">
+            <div class="text-sm font-extrabold text-slate-900">Hemat Biaya Operasional</div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Pertanyaan berulang ditangani bot 24 jam penuh; tim Anda tinggal fokus memproses pesanan yang sudah fix.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Paket & Harga -->
+    <section id="paket-harga" class="py-12 sm:py-16 bg-white">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">
+            Paket Harga Indonesia
+          </span>
+          <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-slate-900">
+            Pilih Paket Sesuai Skala Bisnis Anda
+          </h2>
+          <p class="mt-2 text-sm text-slate-600">
+            Harga transparan mengikuti standar pasar UMKM &amp; bisnis di Indonesia. Bisa konsultasi gratis sebelum mulai.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {packages.map((pkg) => (
+            <div
+              class={`rounded-2xl p-6 flex flex-col justify-between border ${
+                pkg.featured
+                  ? "border-emerald-500 bg-emerald-50/40 shadow-md ring-1 ring-emerald-500/20"
+                  : "border-slate-200 bg-white shadow-2xs"
+              }`}
+            >
+              <div>
+                <span
+                  class={`inline-block px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                    pkg.featured
+                      ? "bg-emerald-600 text-white"
+                      : "bg-slate-100 text-slate-700"
+                  }`}
+                >
+                  {pkg.badge}
+                </span>
+                <h3 className="mt-3 text-xl font-extrabold text-slate-900">
+                  {pkg.name}
+                </h3>
+                <div class="mt-2 flex items-baseline gap-1">
+                  <span class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                    {pkg.price}
+                  </span>
+                  <span class="text-xs text-slate-500 font-medium">
+                    {pkg.period}
+                  </span>
+                </div>
+
+                <ul class="mt-5 space-y-2.5 text-xs sm:text-sm text-slate-700">
+                  {pkg.features.map((feat) => (
+                    <li class="flex items-start gap-2">
+                      <span class="text-emerald-600 font-bold mt-0.5">✓</span>
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <a
+                href={`https://wa.me/${waNumber}?text=${encodeURIComponent(pkg.waMessage)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class={`mt-6 inline-flex items-center justify-center w-full py-3 rounded-xl font-bold text-xs sm:text-sm transition-colors ${
+                  pkg.featured
+                    ? "bg-emerald-600 hover:bg-emerald-500 text-white"
+                    : "bg-slate-900 hover:bg-slate-800 text-white"
+                }`}
+              >
+                Pilih {pkg.name} via WhatsApp
+              </a>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="py-10 sm:py-14 bg-slate-50/70 border-t border-slate-100">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 class="text-2xl font-extrabold text-slate-900 mb-6 text-center">
+          Pertanyaan Umum Layanan Bot WhatsApp
+        </h2>
+        <div class="space-y-3">
+          {faqs.map((item) => (
+            <details class="group rounded-2xl bg-white border border-slate-200 p-4 sm:p-5">
+              <summary class="cursor-pointer list-none font-bold text-sm text-slate-900 flex items-center justify-between gap-3">
+                <span>{item.q}</span>
+                <span class="text-slate-400 group-open:rotate-45 transition-transform text-lg leading-none">
+                  +
+                </span>
+              </summary>
+              <p class="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                {item.a}
+              </p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer products={DEFAULT_PRODUCTS} settings={DEFAULT_SETTINGS} />
+</Layout>

@@ -5,6 +5,7 @@ import FloatingAssistantWidget from "../components/FloatingAssistantWidget";
 interface Props {
   title?: string;
   description?: string;
+  keywords?: string;
   canonical?: string;
   noindex?: boolean;
   ogImage?: string;
@@ -15,6 +16,7 @@ interface Props {
 const {
   title = "Hydro Malang - Air Minum Mineral Cleo Asli & Antar Cepat Graha Merjosari Asri",
   description = "Hydro Malang menyediakan air minum mineral Cleo resmi bersegel pabrik. Antar cepat ke rumah, gratis ongkir minimal pembelian Rp 50.000 khusus Perumahan Graha Merjosari Asri, Malang.",
+  keywords = "Hydro Malang, air mineral Cleo Malang, pesan galon Graha Merjosari Asri, air mineral Merjosari Malang, galon Cleo Malang",
   canonical = "https://hydromalang.com/",
   noindex = false,
   ogImage = "https://cdn.hydromalang.com/logo.webp",
@@ -33,7 +35,7 @@ const {
     <meta name="description" content={description} />
     <meta
       name="keywords"
-      content="Hydro Malang, air mineral Cleo Malang, pesan galon Graha Merjosari Asri, air mineral Merjosari Malang, galon Cleo Malang"
+      content={keywords}
     />
 
     {noindex ? (

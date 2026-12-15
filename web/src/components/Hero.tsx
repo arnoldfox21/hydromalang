@@ -10,7 +10,20 @@ export default function Hero({
       id="beranda"
       className="relative overflow-hidden pt-6 pb-8 sm:pt-12 sm:pb-14 lg:pt-16 lg:pb-18 bg-linear-to-b from-sky-50/80 via-white to-white"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Subtle Water Wave SVG Backdrop */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 220"
+        className="pointer-events-none absolute inset-x-0 bottom-0 w-full h-24 sm:h-36 text-sky-100/70"
+        preserveAspectRatio="none"
+      >
+        <path
+          fill="currentColor"
+          d="M0,128L80,138.7C160,149,320,171,480,165.3C640,160,800,128,960,117.3C1120,107,1280,117,1360,122.7L1440,128L1440,220L1360,220C1280,220,1120,220,960,220C800,220,640,220,480,220C320,220,160,220,80,220L0,220Z"
+        />
+      </svg>
+
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center">
           {/* Left Column */}
           <div className="lg:col-span-7 space-y-4 sm:space-y-5">
@@ -94,8 +107,24 @@ export default function Hero({
 
           {/* Desktop Right Column Showcase */}
           <div className="hidden lg:block lg:col-span-5">
-            <div className="relative rounded-3xl bg-slate-50 border border-slate-200/80 p-8">
-              <div className="aspect-square w-full max-w-sm mx-auto flex items-center justify-center">
+            <div className="relative rounded-3xl bg-linear-to-br from-sky-50 via-white to-cyan-50/70 border border-sky-200/70 p-8 shadow-sm">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-6 rounded-full bg-radial from-sky-200/45 via-sky-100/15 to-transparent"
+              />
+              {/* Floating Mini-Badge Top-Left */}
+              <div className="absolute -top-3 left-5 inline-flex items-center gap-1.5 rounded-full bg-white border border-sky-200 px-3 py-1.5 shadow-sm text-xs font-bold text-slate-800">
+                <span className="h-2 w-2 rounded-full bg-sky-500" />
+                <span>100% Segel Pabrik</span>
+              </div>
+              {/* Floating Mini-Badge Bottom-Right */}
+              <div className="absolute -bottom-3 right-5 inline-flex items-center gap-1.5 rounded-full bg-emerald-600 text-white px-3.5 py-1.5 shadow-md text-xs font-bold">
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>Antar 10–20 Menit</span>
+              </div>
+              <div className="relative aspect-square w-full max-w-sm mx-auto flex items-center justify-center">
                 <img
                   src="https://cdn.hydromalang.com/cleo-galon-19L.webp"
                   alt="Galon Cleo Original Hydro Malang"

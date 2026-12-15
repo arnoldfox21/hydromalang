@@ -8,6 +8,7 @@ import FAQSection from "./FAQSection";
 import FloatingWhatsApp from "./FloatingWhatsApp";
 import Footer from "./Footer";
 import Hero from "./Hero";
+import HowItWorksStrip from "./HowItWorksStrip";
 import Navbar from "./Navbar";
 import { OrderCartProvider } from "./OrderCartContext";
 import OrderForm from "./OrderForm";
@@ -43,6 +44,8 @@ export default function StorefrontApp() {
             products={products}
             shopeeUrl={settings.shopee_url}
           />
+
+          <HowItWorksStrip />
 
           <OrderForm
             products={products}

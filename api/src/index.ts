@@ -5,6 +5,7 @@ import {
   chatWithHydroAssistant,
   type AssistantHistoryTurn,
 } from "./assistant.js";
+import { chatWithBotDemo, type BotDemoScenario } from "./bot-demo.js";
 import {
   issueAdminToken,
   requireAdmin,
@@ -234,6 +235,61 @@ app.post("/api/assistant/chat", async (c) => {
     getSiteData()
   );
 
+  return c.json(result, 200);
+});
+
+// Live WhatsApp Bot Demo endpoint
+app.post("/api/bot-demo/chat", async (c) => {
+  const ip =
+    c.req.header("cf-connecting-ip") ||
+    c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ||
+    "unknown";
+
+  if (!checkAssistantRateLimit(ip)) {
+    return c.json(
+      { message: "Terlalu banyak percobaan demo. Tunggu sebentar ya." },
+      429
+    );
+  }
+
+  const body = (await c.req.json().catch(() => null)) as {
+    scenario?: unknown;
+    message?: unknown;
+    history?: unknown;
+  } | null;
+
+  const message = typeof body?.message === "string" ? body.message.trim() : "";
+  if (!message || message.length > 300) {
+    return c.json(
+      { message: "Pesan wajib diisi (maksimal 300 karakter)." },
+      400
+    );
+  }
+
+  const scenario: BotDemoScenario =
+    body?.scenario === "cs" || body?.scenario === "kost"
+      ? body.scenario
+      : "toko";
+
+  const history: AssistantHistoryTurn[] = Array.isArray(body?.history)
+    ? body.history
+        .slice(-4)
+        .filter(
+          (item): item is { role: "user" | "assistant"; content: string } =>
+            Boolean(item) &&
+            typeof item === "object" &&
+            ((item as { role?: unknown }).role === "user" ||
+              (item as { role?: unknown }).role === "assistant") &&
+            typeof (item as { content?: unknown }).content === "string"
+        )
+        .map((item) => ({
+          role: item.role,
+          content: item.content.trim().slice(0, 400),
+        }))
+        .filter((item) => item.content.length > 0)
+    : [];
+
+  const result = await chatWithBotDemo({ scenario, message, history });
   return c.json(result, 200);
 });
 

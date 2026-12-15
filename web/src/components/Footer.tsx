@@ -82,6 +82,11 @@ export default function Footer({
                   FAQ
                 </a>
               </li>
+              <li>
+                <a href="/bot-wa/" className="hover:text-cyan-400 transition-colors">
+                  Layanan Bot WhatsApp
+                </a>
+              </li>
             </ul>
           </div>
 

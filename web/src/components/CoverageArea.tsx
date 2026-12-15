@@ -42,8 +42,22 @@ export default function CoverageArea({
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Card 1: Graha Merjosari Asri */}
-          <div className="rounded-2xl bg-emerald-600 text-white p-6 sm:p-8 flex flex-col justify-between shadow-sm">
-            <div className="space-y-4">
+          <div className="relative overflow-hidden rounded-2xl bg-emerald-600 text-white p-6 sm:p-8 flex flex-col justify-between shadow-sm">
+            {/* Subtle Map-Pin Radar SVG Watermark */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 180 180"
+              className="pointer-events-none absolute -right-8 -top-8 w-48 h-48 text-white/15"
+              fill="none"
+            >
+              <circle cx="90" cy="90" r="76" stroke="currentColor" strokeWidth="1.5" strokeDasharray="6 6" />
+              <circle cx="90" cy="90" r="50" stroke="currentColor" strokeWidth="1.5" />
+              <path
+                d="M90 52c-13.8 0-25 11.2-25 25 0 18.8 25 46 25 46s25-27.2 25-46c0-13.8-11.2-25-25-25Zm0 34a9 9 0 1 1 0-18 9 9 0 0 1 0 18Z"
+                fill="currentColor"
+              />
+            </svg>
+            <div className="relative space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-emerald-100">
                   Jalur 1 • Kurir Langsung

@@ -50,6 +50,14 @@ export default function Navbar({
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center gap-2.5">
             <a
+              href="/bot-wa/"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-slate-50 font-medium text-xs transition-colors"
+              title="Layanan Bot WhatsApp AI & Live Demo"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              <span>Bot WA</span>
+            </a>
+            <a
               href={shopeeUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -110,6 +118,14 @@ export default function Navbar({
               {link.name}
             </a>
           ))}
+          <a
+            href="/bot-wa/"
+            onClick={() => setMobileMenuOpen(false)}
+            className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-500 hover:text-sky-600 hover:bg-slate-50"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            <span>Layanan Bot WhatsApp (Live Demo)</span>
+          </a>
           <div className="pt-3 mt-2 border-t border-slate-100 grid grid-cols-2 gap-2.5">
             <a
               href={shopeeUrl}
