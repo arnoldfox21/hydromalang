@@ -76,9 +76,13 @@ export default function AdminDashboard({
       <header className="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-sky-600 text-white font-black text-sm flex items-center justify-center">
-              HM
-            </div>
+            <img
+              src="/images/logo/logo-icon.webp"
+              alt="Logo Hydro Malang"
+              width={36}
+              height={36}
+              className="h-9 w-9 object-contain shrink-0"
+            />
             <div>
               <h1 className="font-extrabold text-slate-900 text-sm sm:text-base leading-tight">
                 Admin Hydro Malang

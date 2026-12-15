@@ -165,6 +165,9 @@ function parseAiJson(raw: string, tenant: TenantRecord): {
   };
 }
 
+const PROMPT_INJECTION_RE =
+  /(ignore\s+(all\s+)?(previous|above)|system\s+prompt|jailbreak|reveal\s+(your|the)\s+prompt)/i;
+
 export async function generateTenantReply(
   tenant: TenantRecord,
   userMessage: string,
@@ -172,6 +175,15 @@ export async function generateTenantReply(
 ): Promise<BotReplyResult> {
   const startedAt = Date.now();
   const trimmedMessage = userMessage.trim().slice(0, 1200);
+  if (PROMPT_INJECTION_RE.test(trimmedMessage)) {
+    return {
+      reply: buildFallbackReply(tenant),
+      orderConfirmed: false,
+      orderSummary: "",
+      cacheHit: false,
+      latencyMs: Date.now() - startedAt,
+    };
+  }
   const canUseMemoryCache = history.length === 0;
   const cacheKey = getCacheKey(tenant.id, trimmedMessage);
 
@@ -194,7 +206,7 @@ export async function generateTenantReply(
   const baseUrl = (process.env.MIKARA_BASE_URL || "http://mikara-ai:4000/v1").replace(/\/+$/, "");
   const apiKey = (process.env.MIKARA_API_KEY || "").trim();
   const model = (process.env.MIKARA_MODEL_FAST || "fast-chat").trim();
-  const timeoutMs = Math.max(3000, Number(process.env.MIKARA_TIMEOUT_MS) || 12000);
+  const timeoutMs = Math.min(30_000, Math.max(3000, Number(process.env.MIKARA_TIMEOUT_MS) || 12000));
 
   if (!apiKey) {
     return {
@@ -241,14 +253,26 @@ export async function generateTenantReply(
     };
     const rawContent = json.choices?.[0]?.message?.content || "";
     const parsed = parseAiJson(rawContent, tenant);
+    const sanitizedOrderSummary = parsed.orderSummary
+      .replace(/[\u0000-\u001F\u007F]/g, " ")
+      .trim()
+      .slice(0, 400);
+    const safeResult = {
+      ...parsed,
+      orderSummary: sanitizedOrderSummary,
+    };
 
-    if (canUseMemoryCache && !parsed.orderConfirmed) {
-      setCachedEntry(cacheKey, parsed);
+    if (canUseMemoryCache && !safeResult.orderConfirmed) {
+      setCachedEntry(cacheKey, safeResult);
     }
 
+    const upstreamCacheHit =
+      res.headers.get("x-litellm-cache-hit")?.toLowerCase() === "true" ||
+      Boolean(res.headers.get("x-litellm-cache-key")?.trim());
+
     return {
-      ...parsed,
-      cacheHit: false,
+      ...safeResult,
+      cacheHit: upstreamCacheHit,
       latencyMs: Date.now() - startedAt,
     };
   } catch (err) {

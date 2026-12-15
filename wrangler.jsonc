@@ -1,9 +1,9 @@
 {
   "$schema": "web/node_modules/wrangler/config-schema.json",
-  "name": "hydromalang-web",
+  "name": "hydromalang",
   "compatibility_date": "2026-04-01",
   "assets": {
     "directory": "./web/dist",
-    "not_found_handling": "none"
+    "not_found_handling": "404-page"
   }
 }

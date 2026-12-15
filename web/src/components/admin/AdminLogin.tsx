@@ -40,9 +40,13 @@ export default function AdminLogin() {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-sky-600 text-white font-black text-xl shadow-lg mb-4">
-          HM
-        </div>
+        <img
+          src="/images/logo/logo-icon.webp"
+          alt="Logo Hydro Malang"
+          width={64}
+          height={64}
+          className="mx-auto mb-4 h-16 w-16 object-contain drop-shadow-sm"
+        />
         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
           Admin Hydro Malang
         </h1>

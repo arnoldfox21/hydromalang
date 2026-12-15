@@ -26,3 +26,5 @@ api/uploads/
 *.pem
 *.tsbuildinfo
 npm-debug.log*
+test-results/
+playwright-report/

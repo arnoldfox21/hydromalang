@@ -1,8 +1,9 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar";
+import Footer from "../../components/Footer";
 import { ARTICLES } from "../../lib/articles";
-import { DEFAULT_SETTINGS } from "../../lib/defaults";
+import { DEFAULT_PRODUCTS, DEFAULT_SETTINGS } from "../../lib/defaults";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -88,22 +89,6 @@ const jsonLd = {
       </div>
     </main>
 
-    <footer class="bg-slate-950 text-slate-400 text-xs py-8 border-t border-slate-800">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <span>&copy; {new Date().getFullYear()} Hydro Malang</span>
-        <div class="flex items-center gap-4">
-          <a href="/" class="hover:text-white">Beranda</a>
-          <a href="/#produk" class="hover:text-white">Katalog Cleo</a>
-          <a
-            href={DEFAULT_SETTINGS.shopee_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="hover:text-orange-400"
-          >
-            Shopee Store
-          </a>
-        </div>
-      </div>
-    </footer>
+    <Footer products={DEFAULT_PRODUCTS} settings={DEFAULT_SETTINGS} />
   </div>
 </Layout>

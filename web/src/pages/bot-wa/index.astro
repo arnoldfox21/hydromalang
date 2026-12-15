@@ -10,7 +10,7 @@ const waNumber = DEFAULT_SETTINGS.wa_number;
 const packages = [
   {
     name: "Starter UMKM",
-    price: "Rp 149.000",
+    price: "Rp 112.000",
     period: "/ bulan",
     badge: "Cocok untuk Toko & Depot Baru",
     featured: false,
@@ -21,11 +21,11 @@ const packages = [
       "Dibantu setup awal & panduan pakai",
     ],
     waMessage:
-      "Halo Hydro Malang, saya tertarik paket *Bot WhatsApp Starter (Rp 149rb/bln)*. Mohon info lanjut dan cara aktivasi.",
+      "Halo Hydro Malang, saya tertarik paket *Bot WhatsApp Starter (Rp 112rb/bln)*. Mohon info lanjut dan cara aktivasi.",
   },
   {
     name: "Bisnis (AI Katalog)",
-    price: "Rp 374.000",
+    price: "Rp 281.000",
     period: "/ bulan",
     badge: "Paling Populer",
     featured: true,
@@ -37,11 +37,11 @@ const packages = [
       "Prioritas support & penyesuaian prompt",
     ],
     waMessage:
-      "Halo Hydro Malang, saya tertarik paket *Bot WhatsApp Bisnis (Rp 374rb/bln)* yang bisa baca katalog & hitung total otomatis.",
+      "Halo Hydro Malang, saya tertarik paket *Bot WhatsApp Bisnis (Rp 281rb/bln)* yang bisa baca katalog & hitung total otomatis.",
   },
   {
     name: "Custom / Enterprise",
-    price: "Mulai Rp 900.000",
+    price: "Mulai Rp 675.000",
     period: "/ proyek atau bulan",
     badge: "Segera Hadir",
     featured: false,
@@ -90,7 +90,7 @@ const jsonLd = {
       provider: {
         "@type": "Organization",
         name: "Hydro Malang",
-        url: "https://hydromalang.com",
+        url: "https://hydromalang.com/",
         telephone: `+${waNumber}`,
       },
       areaServed: {
@@ -106,13 +106,13 @@ const jsonLd = {
           {
             "@type": "Offer",
             name: "Paket Starter UMKM",
-            price: "149000",
+            price: "112000",
             priceCurrency: "IDR",
           },
           {
             "@type": "Offer",
             name: "Paket Bisnis AI Katalog",
-            price: "374000",
+            price: "281000",
             priceCurrency: "IDR",
           },
         ],
@@ -152,7 +152,7 @@ const jsonLd = {
 
 <Layout
   title="Jasa Bot WhatsApp AI Otomatis 24 Jam & Live Demo | Hydro Malang"
-  description="Jasa pembuatan Bot WhatsApp AI untuk UMKM, toko, depot air, klinik & kost di Indonesia. Coba langsung Live Demo layar WhatsApp di halaman ini. Mulai Rp 149rb/bulan."
+  description="Jasa pembuatan Bot WhatsApp AI untuk UMKM, toko, depot air, klinik & kost di Indonesia. Coba langsung Live Demo layar WhatsApp di halaman ini. Mulai Rp 112rb/bulan."
   keywords="jasa bot whatsapp ai, bot whatsapp otomatis, chatbot whatsapp umkm indonesia, harga bot whatsapp bisnis, auto reply whatsapp ai malang"
   canonical="https://hydromalang.com/bot-wa/"
   jsonLd={jsonLd}
@@ -190,7 +190,7 @@ const jsonLd = {
                 <div class="text-[11px] font-semibold text-slate-600">Aktif Nonstop</div>
               </div>
               <div class="rounded-xl bg-white border border-slate-200 p-3 shadow-2xs">
-                <div class="text-base sm:text-lg font-extrabold text-slate-900">Rp 149rb</div>
+                <div class="text-base sm:text-lg font-extrabold text-slate-900">Rp 112rb</div>
                 <div class="text-[11px] font-semibold text-slate-600">Mulai / Bulan</div>
               </div>
             </div>
@@ -299,7 +299,7 @@ const jsonLd = {
                 >
                   {pkg.badge}
                 </span>
-                <h3 className="mt-3 text-xl font-extrabold text-slate-900">
+                <h3 class="mt-3 text-xl font-extrabold text-slate-900">
                   {pkg.name}
                 </h3>
                 <div class="mt-2 flex items-baseline gap-1">

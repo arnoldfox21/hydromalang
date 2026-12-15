@@ -113,13 +113,13 @@ function isOutOfScopeOrUnsafe(normalizedQuestion: string): boolean {
   if (PROMPT_INJECTION_RE.test(normalizedQuestion)) {
     return true;
   }
-  if (HYDRO_DOMAIN_RE.test(normalizedQuestion)) {
-    return false;
-  }
-  return (
+  if (
     OFF_TOPIC_GUARDRAIL_RE.test(normalizedQuestion) ||
     GENERAL_FACT_OUT_OF_SCOPE_RE.test(normalizedQuestion)
-  );
+  ) {
+    return true;
+  }
+  return false;
 }
 
 function hasUnsafeOrOffTopicOutput(
@@ -194,6 +194,13 @@ export async function chatWithHydroAssistant(
     role: turn.role,
     content: turn.content.replace(/\s+/g, " ").trim(),
   }));
+
+  for (const turn of historyMessages) {
+    const normalizedTurn = normalizeHydroText(turn.content);
+    if (isOutOfScopeOrUnsafe(normalizedTurn)) {
+      return buildOutOfScopeResponse();
+    }
+  }
 
   const effectivePageContext =
     historyMessages.length === 0 &&

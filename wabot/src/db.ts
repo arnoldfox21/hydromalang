@@ -16,6 +16,26 @@ fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 
 export const db = new Database(DB_PATH);
 db.pragma("journal_mode = WAL");
+db.pragma("busy_timeout = 5000");
+db.pragma("synchronous = NORMAL");
+db.pragma("foreign_keys = ON");
+
+export function checkDbHealth(): boolean {
+  try {
+    db.prepare("SELECT 1").get();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function closeDb(): void {
+  try {
+    db.close();
+  } catch {
+    // Ignore already closed
+  }
+}
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS wabot_tenants (
@@ -300,14 +320,18 @@ export function getAuthData(tenantId: string, keyId: string): string | null {
 export function getAuthDataBatch(tenantId: string, keyIds: string[]): Map<string, string> {
   const map = new Map<string, string>();
   if (keyIds.length === 0) return map;
-  const placeholders = keyIds.map(() => "?").join(", ");
-  const rows = db
-    .prepare(
-      `SELECT key_id, data FROM wabot_auth_sessions WHERE tenant_id = ? AND key_id IN (${placeholders})`
-    )
-    .all(tenantId, ...keyIds) as Array<{ key_id: string; data: string }>;
-  for (const row of rows) {
-    map.set(row.key_id, row.data);
+  const CHUNK_SIZE = 500;
+  for (let i = 0; i < keyIds.length; i += CHUNK_SIZE) {
+    const chunk = keyIds.slice(i, i + CHUNK_SIZE);
+    const placeholders = chunk.map(() => "?").join(", ");
+    const rows = db
+      .prepare(
+        `SELECT key_id, data FROM wabot_auth_sessions WHERE tenant_id = ? AND key_id IN (${placeholders})`
+      )
+      .all(tenantId, ...chunk) as Array<{ key_id: string; data: string }>;
+    for (const row of rows) {
+      map.set(row.key_id, row.data);
+    }
   }
   return map;
 }
@@ -340,6 +364,42 @@ export function hasTenantCreds(tenantId: string): boolean {
 
 // --- Message Logs ---
 
+const insertAndPruneLogTx = db.transaction(
+  (entry: {
+    tenantId: string;
+    senderJid: string;
+    senderPhone: string;
+    userMessage: string;
+    botReply: string;
+    orderSummary: string;
+    cacheHit: boolean;
+    latencyMs: number;
+  }) => {
+    db.prepare(
+      `INSERT INTO wabot_message_logs (
+        tenant_id, sender_jid, sender_phone, user_message, bot_reply, order_summary, cache_hit, latency_ms
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    ).run(
+      entry.tenantId,
+      entry.senderJid,
+      entry.senderPhone,
+      entry.userMessage,
+      entry.botReply,
+      entry.orderSummary,
+      entry.cacheHit ? 1 : 0,
+      Math.max(0, Math.round(entry.latencyMs))
+    );
+
+    // Keep latest 500 logs per tenant
+    db.prepare(
+      `DELETE FROM wabot_message_logs
+       WHERE tenant_id = ? AND id NOT IN (
+         SELECT id FROM wabot_message_logs WHERE tenant_id = ? ORDER BY id DESC LIMIT 500
+       )`
+    ).run(entry.tenantId, entry.tenantId);
+  }
+);
+
 export function insertMessageLog(entry: {
   tenantId: string;
   senderJid: string;
@@ -350,36 +410,16 @@ export function insertMessageLog(entry: {
   cacheHit: boolean;
   latencyMs: number;
 }): void {
-  db.prepare(
-    `INSERT INTO wabot_message_logs (
-      tenant_id, sender_jid, sender_phone, user_message, bot_reply, order_summary, cache_hit, latency_ms
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-  ).run(
-    entry.tenantId,
-    entry.senderJid,
-    entry.senderPhone,
-    entry.userMessage,
-    entry.botReply,
-    entry.orderSummary,
-    entry.cacheHit ? 1 : 0,
-    Math.max(0, Math.round(entry.latencyMs))
-  );
-
-  // Keep latest 500 logs per tenant
-  db.prepare(
-    `DELETE FROM wabot_message_logs
-     WHERE tenant_id = ? AND id NOT IN (
-       SELECT id FROM wabot_message_logs WHERE tenant_id = ? ORDER BY id DESC LIMIT 500
-     )`
-  ).run(entry.tenantId, entry.tenantId);
+  insertAndPruneLogTx(entry);
 }
 
 export function listMessageLogs(tenantId: string, limit = 30): MessageLogRecord[] {
+  const safeLimit = Number.isFinite(limit) ? Math.min(100, Math.max(1, Math.floor(limit))) : 30;
   const rows = db
     .prepare(
       "SELECT * FROM wabot_message_logs WHERE tenant_id = ? ORDER BY id DESC LIMIT ?"
     )
-    .all(tenantId, Math.min(100, Math.max(1, limit))) as Record<string, unknown>[];
+    .all(tenantId, safeLimit) as Record<string, unknown>[];
 
   return rows.map((row) => ({
     id: Number(row.id),

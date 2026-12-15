@@ -1,8 +1,10 @@
-import { timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import { clearTenantCache, generateTenantReply } from "./ai-responder.js";
 import {
+  checkDbHealth,
+  closeDb,
   createTenant,
   deleteTenant,
   getTenant,
@@ -15,20 +17,33 @@ import { tenantManager } from "./tenant-manager.js";
 
 const app = new Hono();
 
+const KNOWN_DEFAULT_SECRETS = new Set([
+  "hydromalang-dev-secret-change-in-prod",
+  "change-this-to-a-long-random-secret",
+]);
+
 const INTERNAL_SECRET = (
   process.env.WABOT_INTERNAL_SECRET ||
   process.env.JWT_SECRET ||
   "hydromalang-dev-secret-change-in-prod"
 ).trim();
 
+if (process.env.NODE_ENV === "production") {
+  if (INTERNAL_SECRET.length < 16 || KNOWN_DEFAULT_SECRETS.has(INTERNAL_SECRET)) {
+    throw new Error("[wabot] FATAL: WABOT_INTERNAL_SECRET must be set to a strong non-default secret in production.");
+  }
+}
+
 function safeEqual(a: string, b: string): boolean {
-  const bufA = Buffer.from(a);
-  const bufB = Buffer.from(b);
-  if (bufA.length !== bufB.length) return false;
-  return timingSafeEqual(bufA, bufB);
+  const hashA = createHash("sha256").update(a).digest();
+  const hashB = createHash("sha256").update(b).digest();
+  return timingSafeEqual(hashA, hashB);
 }
 
 app.get("/health", (c) => {
+  if (!checkDbHealth()) {
+    return c.json({ ok: false, service: "hydromalang-wabot" }, 503);
+  }
   return c.json({ ok: true, service: "hydromalang-wabot" });
 });
 
@@ -87,11 +102,40 @@ app.post("/internal/tenants", async (c) => {
 app.put("/internal/tenants/:id", async (c) => {
   const id = c.req.param("id");
   const body = await c.req.json<Record<string, unknown>>().catch(() => null);
-  if (!body) {
+  if (!body || typeof body !== "object") {
     return c.json({ error: "Payload tidak valid." }, 400);
   }
 
-  const updated = updateTenant(id, body as Parameters<typeof updateTenant>[1]);
+  const sanitized: Record<string, unknown> = {};
+  if (body.name !== undefined) {
+    if (typeof body.name !== "string" || !body.name.trim()) {
+      return c.json({ error: "Nama bisnis harus berupa teks." }, 400);
+    }
+    sanitized.name = body.name;
+  }
+  if (body.plan === "starter" || body.plan === "bisnis") sanitized.plan = body.plan;
+  if (body.status === "active" || body.status === "paused" || body.status === "expired") {
+    sanitized.status = body.status;
+  }
+  if (body.monthly_quota !== undefined) {
+    const q = Number(body.monthly_quota);
+    if (Number.isFinite(q)) sanitized.monthly_quota = q;
+  }
+  if (body.expires_at !== undefined) {
+    sanitized.expires_at = body.expires_at === null ? null : String(body.expires_at);
+  }
+  if (typeof body.business_profile === "string") sanitized.business_profile = body.business_profile;
+  if (typeof body.faq_text === "string") sanitized.faq_text = body.faq_text;
+  if (Array.isArray(body.catalog)) sanitized.catalog = body.catalog;
+  if (typeof body.shipping_rules === "string") sanitized.shipping_rules = body.shipping_rules;
+  if (typeof body.admin_forward_phone === "string") sanitized.admin_forward_phone = body.admin_forward_phone;
+  if (body.handover_minutes !== undefined) {
+    const hm = Number(body.handover_minutes);
+    if (Number.isFinite(hm)) sanitized.handover_minutes = hm;
+  }
+  if (typeof body.auto_reply_enabled === "boolean") sanitized.auto_reply_enabled = body.auto_reply_enabled;
+
+  const updated = updateTenant(id, sanitized as Parameters<typeof updateTenant>[1]);
   if (!updated) {
     return c.json({ error: "Tenant tidak ditemukan." }, 404);
   }
@@ -108,6 +152,7 @@ app.put("/internal/tenants/:id", async (c) => {
 app.delete("/internal/tenants/:id", async (c) => {
   const id = c.req.param("id");
   await tenantManager.disconnectTenant(id, true).catch(() => {});
+  tenantManager.deleteRuntime(id);
   clearTenantCache(id);
   const removed = deleteTenant(id);
   if (!removed) {
@@ -218,10 +263,12 @@ serve({ fetch: app.fetch, port }, () => {
 
 process.on("SIGTERM", () => {
   tenantManager.shutdownAll();
+  closeDb();
   process.exit(0);
 });
 
 process.on("SIGINT", () => {
   tenantManager.shutdownAll();
+  closeDb();
   process.exit(0);
 });

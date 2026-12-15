@@ -9,6 +9,15 @@
     "dev:web": "npm --prefix web run dev",
     "build:api": "npm --prefix api run build",
     "build:web": "npm --prefix web run build",
-    "deploy:web": "npm --prefix web run deploy"
+    "deploy:web": "npm --prefix web run deploy",
+    "test:unit:web": "api/node_modules/.bin/tsx --test web/tests/unit.test.ts",
+    "test:unit:api": "api/node_modules/.bin/tsx --test api/tests/unit.test.ts",
+    "test:unit:wabot": "wabot/node_modules/.bin/tsx --test wabot/tests/unit.test.ts",
+    "test:unit": "npm run test:unit:web && npm run test:unit:api && npm run test:unit:wabot",
+    "test:e2e": "playwright test",
+    "test": "npm run test:unit && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
   }
 }

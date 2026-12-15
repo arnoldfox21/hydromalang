@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -19,16 +20,49 @@ const EXT_MIME: Record<string, string> = {
   ".webp": "image/webp",
 };
 
+const SAFE_FILENAME_RE = /^[a-zA-Z0-9._-]+$/;
+
+export function detectImageType(buf: Buffer): { mime: string; ext: string } | null {
+  if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+    return { mime: "image/jpeg", ext: ".jpg" };
+  }
+  if (
+    buf.length >= 8 &&
+    buf[0] === 0x89 &&
+    buf[1] === 0x50 &&
+    buf[2] === 0x4e &&
+    buf[3] === 0x47 &&
+    buf[4] === 0x0d &&
+    buf[5] === 0x0a &&
+    buf[6] === 0x1a &&
+    buf[7] === 0x0a
+  ) {
+    return { mime: "image/png", ext: ".png" };
+  }
+  if (
+    buf.length >= 12 &&
+    buf.subarray(0, 4).toString("ascii") === "RIFF" &&
+    buf.subarray(8, 12).toString("ascii") === "WEBP"
+  ) {
+    return { mime: "image/webp", ext: ".webp" };
+  }
+  return null;
+}
+
 export async function saveUploadedFile(
   file: File,
   options: { cdnBaseUrl?: string; apiBaseUrl: string }
 ): Promise<{ filename: string; url: string }> {
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-  const filename = `${Date.now().toString(36)}-${safeName}`;
+  const buf = Buffer.from(await file.arrayBuffer());
+  const detected = detectImageType(buf);
+  if (!detected) {
+    throw new Error("INVALID_IMAGE_MAGIC");
+  }
+
+  const filename = `${Date.now().toString(36)}-${randomUUID().slice(0, 8)}${detected.ext}`;
   const targetPath = path.join(UPLOAD_DIR, filename);
 
-  const arrayBuffer = await file.arrayBuffer();
-  fs.writeFileSync(targetPath, Buffer.from(arrayBuffer));
+  await fs.promises.writeFile(targetPath, buf);
 
   const cleanCdn = (options.cdnBaseUrl || "").trim().replace(/\/+$/, "");
   if (cleanCdn) {
@@ -60,12 +94,17 @@ export function deleteUploadedFileByUrl(url: string | null | undefined): void {
   }
 
   const safeFilename = path.basename(rawFilename);
-  if (!safeFilename) return;
+  if (!safeFilename || !SAFE_FILENAME_RE.test(safeFilename) || safeFilename === "." || safeFilename === "..") {
+    return;
+  }
 
   const filePath = path.join(UPLOAD_DIR, safeFilename);
   if (fs.existsSync(filePath)) {
     try {
-      fs.unlinkSync(filePath);
+      const stat = fs.statSync(filePath);
+      if (stat.isFile()) {
+        fs.unlinkSync(filePath);
+      }
     } catch (err) {
       console.warn("[Upload] Failed to delete old file:", filePath, err);
     }
@@ -76,10 +115,20 @@ export function readUploadedFile(
   filename: string
 ): { buffer: Buffer; contentType: string } | null {
   const safeFilename = path.basename(filename);
-  if (!safeFilename) return null;
+  if (
+    !safeFilename ||
+    !SAFE_FILENAME_RE.test(safeFilename) ||
+    safeFilename === "." ||
+    safeFilename === ".."
+  ) {
+    return null;
+  }
 
   const filePath = path.join(UPLOAD_DIR, safeFilename);
   if (!fs.existsSync(filePath)) return null;
+
+  const stat = fs.statSync(filePath);
+  if (!stat.isFile()) return null;
 
   const ext = path.extname(safeFilename).toLowerCase();
   const contentType = EXT_MIME[ext] || "application/octet-stream";

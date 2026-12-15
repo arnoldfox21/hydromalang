@@ -367,13 +367,28 @@ export default function WhatsAppBotDemo() {
       </div>
 
       {/* Realistic WhatsApp Phone Frame */}
-      <div className="rounded-[2rem] border-[6px] border-slate-900 bg-slate-900 shadow-2xl overflow-hidden">
+      <div
+        data-testid="wabot-phone-frame"
+        className="h-[620px] sm:h-[660px] flex flex-col rounded-[2rem] border-[6px] border-slate-900 bg-slate-900 shadow-2xl overflow-hidden"
+      >
         {/* Top WhatsApp Header */}
-        <div className="bg-[#075E54] text-white px-4 py-3 flex items-center justify-between gap-2">
+        <div className="shrink-0 bg-[#075E54] text-white px-4 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-full bg-emerald-400/20 border border-emerald-300/40 flex items-center justify-center shrink-0 text-emerald-100 font-extrabold text-xs">
-              AI
-            </div>
+            {scenario === "toko" ? (
+              <div className="w-9 h-9 rounded-full bg-white p-1 border border-emerald-300/40 flex items-center justify-center shrink-0 overflow-hidden">
+                <img
+                  src="/images/logo/logo-icon.webp"
+                  alt="Hydro Malang"
+                  width={28}
+                  height={28}
+                  className="w-full h-full object-contain"
+                />
+              </div>
+            ) : (
+              <div className="w-9 h-9 rounded-full bg-emerald-400/20 border border-emerald-300/40 flex items-center justify-center shrink-0 text-emerald-100 font-extrabold text-xs">
+                AI
+              </div>
+            )}
             <div className="min-w-0">
               <div className="text-sm font-bold truncate">
                 {activeScenario.botName}
@@ -392,7 +407,7 @@ export default function WhatsAppBotDemo() {
         {/* Chat Area */}
         <div
           ref={chatScrollRef}
-          className="h-[22rem] sm:h-[24rem] overflow-y-auto p-3.5 space-y-2.5 bg-[#ECE5DD]"
+          className="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-2.5 bg-[#ECE5DD]"
           style={{
             backgroundImage:
               "radial-gradient(rgba(7,94,84,0.06) 1px, transparent 1px)",
@@ -450,74 +465,76 @@ export default function WhatsAppBotDemo() {
         </div>
 
         {/* Bottom Area: Autonomous Status while playing, Interactive Input after */}
-        {demoPhase === "playing" ? (
-          <div className="bg-[#F0F2F5] border-t border-slate-200 px-3.5 py-3 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs text-slate-600 font-medium">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-              <span>Simulasi auto-reply berjalan otomatis...</span>
-            </div>
-            <button
-              type="button"
-              onClick={handleSkipDemo}
-              className="shrink-0 px-3 py-1.5 rounded-full bg-white border border-slate-300 hover:border-emerald-500 text-slate-700 hover:text-emerald-700 text-[11px] font-bold transition-colors"
-            >
-              Lewati &amp; Coba
-            </button>
-          </div>
-        ) : (
-          <>
-            {/* Quick Prompts Strip */}
-            <div className="bg-[#F0F2F5] border-t border-slate-200 px-2.5 py-2 flex gap-1.5 overflow-x-auto">
-              {activeScenario.quickPrompts.map((prompt) => (
-                <button
-                  key={prompt}
-                  type="button"
-                  disabled={isLiveSending}
-                  onClick={() => void sendLiveMessage(prompt)}
-                  className="shrink-0 rounded-full bg-white border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:border-emerald-500 hover:text-emerald-700 disabled:opacity-50"
-                >
-                  {prompt}
-                </button>
-              ))}
-            </div>
-
-            {/* Interactive WhatsApp Input */}
-            <form
-              onSubmit={handleSubmit}
-              className="bg-[#F0F2F5] px-2.5 pb-2.5 pt-1 flex items-center gap-2"
-            >
-              <input
-                type="text"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Ketik pesan tes ke bot WA..."
-                aria-label="Ketik pesan simulasi ke Bot WhatsApp"
-                maxLength={300}
-                className="h-10 flex-1 rounded-full bg-white border border-slate-200 px-4 text-base sm:text-xs text-slate-900 outline-none focus:border-emerald-500"
-              />
+        <div className="shrink-0 bg-[#F0F2F5] border-t border-slate-200">
+          {demoPhase === "playing" ? (
+            <div className="px-3.5 py-3 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs text-slate-600 font-medium">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+                <span>Simulasi auto-reply berjalan otomatis...</span>
+              </div>
               <button
-                type="submit"
-                disabled={isLiveSending || !input.trim()}
-                aria-label="Kirim pesan tes"
-                className="h-10 w-10 rounded-full bg-[#075E54] hover:bg-[#064e46] text-white flex items-center justify-center shrink-0 disabled:opacity-50 transition-colors"
+                type="button"
+                onClick={handleSkipDemo}
+                className="shrink-0 px-3 py-1.5 rounded-full bg-white border border-slate-300 hover:border-emerald-500 text-slate-700 hover:text-emerald-700 text-[11px] font-bold transition-colors"
               >
-                <svg
-                  className="w-4 h-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="m22 2-7 20-4-9-9-4Z" />
-                  <path d="M22 2 11 13" />
-                </svg>
+                Lewati &amp; Coba
               </button>
-            </form>
-          </>
-        )}
+            </div>
+          ) : (
+            <>
+              {/* Quick Prompts Strip */}
+              <div className="px-2.5 py-2 flex gap-1.5 overflow-x-auto">
+                {activeScenario.quickPrompts.map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    disabled={isLiveSending}
+                    onClick={() => void sendLiveMessage(prompt)}
+                    className="shrink-0 rounded-full bg-white border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:border-emerald-500 hover:text-emerald-700 disabled:opacity-50"
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+
+              {/* Interactive WhatsApp Input */}
+              <form
+                onSubmit={handleSubmit}
+                className="px-2.5 pb-2.5 pt-1 flex items-center gap-2"
+              >
+                <input
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="Ketik pesan tes ke bot WA..."
+                  aria-label="Ketik pesan simulasi ke Bot WhatsApp"
+                  maxLength={300}
+                  className="h-10 flex-1 rounded-full bg-white border border-slate-200 px-4 text-base sm:text-xs text-slate-900 outline-none focus:border-emerald-500"
+                />
+                <button
+                  type="submit"
+                  disabled={isLiveSending || !input.trim()}
+                  aria-label="Kirim pesan tes"
+                  className="h-10 w-10 rounded-full bg-[#075E54] hover:bg-[#064e46] text-white flex items-center justify-center shrink-0 disabled:opacity-50 transition-colors"
+                >
+                  <svg
+                    className="w-4 h-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m22 2-7 20-4-9-9-4Z" />
+                    <path d="M22 2 11 13" />
+                  </svg>
+                </button>
+              </form>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

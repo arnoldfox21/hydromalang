@@ -1,5 +1,6 @@
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import {
   chatWithHydroAssistant,
@@ -10,9 +11,12 @@ import { chatWithBotDemo, type BotDemoScenario } from "./bot-demo.js";
 import {
   issueAdminToken,
   requireAdmin,
+  revokeAdminToken,
   verifyAdminCredentials,
 } from "./auth.js";
 import {
+  checkDbHealth,
+  closeDb,
   countProductsByImage,
   createBrand,
   createCoverage,
@@ -48,7 +52,9 @@ type AppEnv = {
 
 const app = new Hono<AppEnv>();
 
-const rawCorsOrigins = (process.env.CORS_ORIGIN || "*")
+const defaultCorsOrigin =
+  process.env.NODE_ENV === "production" ? "https://hydromalang.com" : "*";
+const rawCorsOrigins = (process.env.CORS_ORIGIN || defaultCorsOrigin)
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean);
@@ -60,6 +66,26 @@ app.use("*", async (c, next) => {
   c.header("X-Frame-Options", "DENY");
   c.header("Referrer-Policy", "no-referrer");
 });
+
+// Body size limits
+app.use(
+  "/api/admin/upload",
+  bodyLimit({
+    maxSize: 6 * 1024 * 1024,
+    onError: (c) => c.json({ error: "Ukuran gambar maksimal 5 MB." }, 413),
+  })
+);
+app.use("/api/*", async (c, next) => {
+  if (c.req.path === "/api/admin/upload") {
+    return next();
+  }
+  return bodyLimit({
+    maxSize: 100 * 1024,
+    onError: (c) => c.json({ error: "Payload terlalu besar." }, 413),
+  })(c, next);
+});
+
+const MAX_RATE_LIMIT_ENTRIES = 10_000;
 
 // Simple in-memory rate limiter for /api/auth/login (max 10 attempts / 15 min per IP)
 const loginAttempts = new Map<string, { count: number; resetAt: number }>();
@@ -78,6 +104,15 @@ function checkRateLimit(
   maxAttempts: number
 ): boolean {
   const now = Date.now();
+  if (store.size > 1000) {
+    for (const [key, val] of store.entries()) {
+      if (now > val.resetAt) store.delete(key);
+    }
+  }
+  if (store.size >= MAX_RATE_LIMIT_ENTRIES && !store.has(ip)) {
+    const oldestKey = store.keys().next().value;
+    if (oldestKey !== undefined) store.delete(oldestKey);
+  }
   const entry = store.get(ip);
   if (!entry || now > entry.resetAt) {
     store.set(ip, { count: 1, resetAt: now + windowMs });
@@ -168,8 +203,31 @@ function cleanupImageIfUnused(imageUrl: string | null | undefined, excludeId?: s
   }
 }
 
+function isSafeUrl(url: string): boolean {
+  const trimmed = url.trim();
+  if (!trimmed) return true;
+  if (trimmed.startsWith("/")) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+function isDuplicatePkError(err: unknown): boolean {
+  return (
+    err instanceof Error &&
+    "code" in err &&
+    (err as { code?: string }).code === "SQLITE_CONSTRAINT_PRIMARYKEY"
+  );
+}
+
 // Health check
 app.get("/health", (c) => {
+  if (!checkDbHealth()) {
+    return c.json({ ok: false, status: "unhealthy" }, 503);
+  }
   return c.json({ ok: true, status: "healthy" });
 });
 
@@ -343,7 +401,12 @@ app.get("/api/auth/me", requireAdmin, (c) => {
   return c.json({ user: { email: c.get("adminEmail") } });
 });
 
-app.post("/api/auth/logout", (c) => {
+app.post("/api/auth/logout", async (c) => {
+  const authHeader = c.req.header("Authorization") || "";
+  if (authHeader.startsWith("Bearer ")) {
+    const token = authHeader.slice("Bearer ".length).trim();
+    await revokeAdminToken(token);
+  }
   return c.json({ ok: true });
 });
 
@@ -370,7 +433,10 @@ app.get("/api/admin/products", (c) => {
 });
 
 app.post("/api/admin/products", async (c) => {
-  const body = await c.req.json();
+  const body = await c.req.json<Record<string, unknown>>().catch(() => null);
+  if (!body || typeof body !== "object") {
+    return c.json({ error: "Payload JSON tidak valid." }, 400);
+  }
   const id =
     String(body.id || "").trim() ||
     `${String(body.name || "produk")
@@ -381,16 +447,29 @@ app.post("/api/admin/products", async (c) => {
   const image = String(
     body.image || "https://cdn.hydromalang.com/cleo-galon-19L.webp"
   ).trim();
+  if (!isSafeUrl(image)) {
+    return c.json({ error: "URL gambar tidak valid." }, 400);
+  }
 
-  const product = createProduct({
-    id,
-    ...buildProductPayload(body, image),
-  });
-  return c.json({ product });
+  try {
+    const product = createProduct({
+      id,
+      ...buildProductPayload(body, image),
+    });
+    return c.json({ product });
+  } catch (err) {
+    if (isDuplicatePkError(err)) {
+      return c.json({ error: "ID produk sudah ada." }, 409);
+    }
+    throw err;
+  }
 });
 
 app.put("/api/admin/products", async (c) => {
-  const body = await c.req.json();
+  const body = await c.req.json<Record<string, unknown>>().catch(() => null);
+  if (!body || typeof body !== "object") {
+    return c.json({ error: "Payload JSON tidak valid." }, 400);
+  }
   if (!body.id) {
     return c.json({ error: "ID produk wajib diisi." }, 400);
   }
@@ -399,6 +478,9 @@ app.put("/api/admin/products", async (c) => {
   const newImage = String(
     body.image || "https://cdn.hydromalang.com/cleo-galon-19L.webp"
   ).trim();
+  if (!isSafeUrl(newImage)) {
+    return c.json({ error: "URL gambar tidak valid." }, 400);
+  }
 
   const product = updateProduct({
     id: String(body.id),
@@ -436,7 +518,10 @@ app.delete("/api/admin/products", (c) => {
 
 // Brands CRUD
 app.post("/api/admin/brands", async (c) => {
-  const body = await c.req.json();
+  const body = await c.req.json<Record<string, unknown>>().catch(() => null);
+  if (!body || typeof body !== "object") {
+    return c.json({ error: "Payload JSON tidak valid." }, 400);
+  }
   const id =
     String(body.id || "").trim() ||
     String(body.name || "brand")
@@ -444,19 +529,29 @@ app.post("/api/admin/brands", async (c) => {
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
 
-  const brand = createBrand({
-    id,
-    name: String(body.name || "").trim(),
-    status: String(body.status || "Segera Hadir").trim(),
-    available: Boolean(body.available),
-    description: String(body.description || "").trim(),
-    sort_order: Number(body.sort_order) || 0,
-  });
-  return c.json({ brand });
+  try {
+    const brand = createBrand({
+      id,
+      name: String(body.name || "").trim(),
+      status: String(body.status || "Segera Hadir").trim(),
+      available: Boolean(body.available),
+      description: String(body.description || "").trim(),
+      sort_order: Number(body.sort_order) || 0,
+    });
+    return c.json({ brand });
+  } catch (err) {
+    if (isDuplicatePkError(err)) {
+      return c.json({ error: "ID merek sudah ada." }, 409);
+    }
+    throw err;
+  }
 });
 
 app.put("/api/admin/brands", async (c) => {
-  const body = await c.req.json();
+  const body = await c.req.json<Record<string, unknown>>().catch(() => null);
+  if (!body || typeof body !== "object") {
+    return c.json({ error: "Payload JSON tidak valid." }, 400);
+  }
   if (!body.id) {
     return c.json({ error: "ID merek wajib diisi." }, 400);
   }
@@ -488,11 +583,18 @@ app.delete("/api/admin/brands", (c) => {
 
 // Settings
 app.put("/api/admin/settings", async (c) => {
-  const body = await c.req.json();
+  const body = await c.req.json<Record<string, unknown>>().catch(() => null);
+  if (!body || typeof body !== "object") {
+    return c.json({ error: "Payload JSON tidak valid." }, 400);
+  }
+  const shopeeUrl = String(body.shopee_url || "https://shopee.co.id/hydromalang").trim();
+  if (!isSafeUrl(shopeeUrl)) {
+    return c.json({ error: "URL Shopee tidak valid." }, 400);
+  }
   const settings = upsertSettings({
     id: "default",
     wa_number: String(body.wa_number || "628133332112").trim(),
-    shopee_url: String(body.shopee_url || "https://shopee.co.id/hydromalang").trim(),
+    shopee_url: shopeeUrl,
     free_shipping_area: String(body.free_shipping_area || "").trim(),
     delivery_estimate: String(body.delivery_estimate || "").trim(),
     operational_hours: String(body.operational_hours || "").trim(),
@@ -503,7 +605,10 @@ app.put("/api/admin/settings", async (c) => {
 
 // Coverage Areas & FAQs
 app.post("/api/admin/content", async (c) => {
-  const body = await c.req.json();
+  const body = await c.req.json<Record<string, unknown>>().catch(() => null);
+  if (!body || typeof body !== "object") {
+    return c.json({ error: "Payload JSON tidak valid." }, 400);
+  }
   const type = String(body.type || "faq");
   const id = String(body.id || "").trim() || `${type}-${Date.now().toString(36)}`;
 
@@ -533,7 +638,10 @@ app.post("/api/admin/content", async (c) => {
 });
 
 app.put("/api/admin/content", async (c) => {
-  const body = await c.req.json();
+  const body = await c.req.json<Record<string, unknown>>().catch(() => null);
+  if (!body || typeof body !== "object") {
+    return c.json({ error: "Payload JSON tidak valid." }, 400);
+  }
   if (!body.id) {
     return c.json({ error: "ID wajib diisi." }, 400);
   }
@@ -613,6 +721,9 @@ app.post("/api/admin/upload", async (c) => {
 
     return c.json({ url: saved.url, path: `/uploads/${saved.filename}` });
   } catch (err) {
+    if (err instanceof Error && err.message === "INVALID_IMAGE_MAGIC") {
+      return c.json({ error: "File bukan gambar JPG, PNG, atau WebP yang valid." }, 400);
+    }
     console.error("[Upload] Failed:", err);
     return c.json({ error: "Gagal mengunggah gambar." }, 500);
   }
@@ -639,6 +750,9 @@ app.all("/api/admin/wabot/*", async (c) => {
 
   const url = new URL(c.req.url);
   const subPath = url.pathname.replace(/^\/api\/admin\/wabot\/?/, "");
+  if (subPath.includes("..") || /%2e/i.test(subPath)) {
+    return c.json({ error: "Path tidak valid." }, 400);
+  }
   const targetUrl = `${wabotBaseUrl}/internal/${subPath}${url.search}`;
 
   const method = c.req.method.toUpperCase();
@@ -677,6 +791,20 @@ app.all("/api/admin/wabot/*", async (c) => {
 });
 
 const port = Number(process.env.PORT) || 3001;
-serve({ fetch: app.fetch, port }, (info) => {
+const server = serve({ fetch: app.fetch, port }, (info) => {
   console.log(`[Hydro Malang API] Listening on http://0.0.0.0:${info.port}`);
 });
+
+function shutdown() {
+  server.close(() => {
+    closeDb();
+    process.exit(0);
+  });
+  setTimeout(() => {
+    closeDb();
+    process.exit(0);
+  }, 3000).unref();
+}
+
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);

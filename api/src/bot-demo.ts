@@ -165,6 +165,18 @@ export async function chatWithBotDemo(
     content: turn.content.replace(/\s+/g, " ").trim(),
   }));
 
+  for (const turn of historyMessages) {
+    const normalizedTurn = normalizeHydroText(turn.content);
+    if (PROMPT_INJECTION_RE.test(normalizedTurn) || OFF_TOPIC_RE.test(normalizedTurn)) {
+      return {
+        reply:
+          "Maaf kak, di mode demo ini saya hanya melayani simulasi transaksi dan pertanyaan seputar bisnis pada skenario yang dipilih ya.",
+        scenario,
+        meta: { model: "guardrail", cacheHit: true },
+      };
+    }
+  }
+
   const historyKey = historyMessages
     .map((h) => `${h.role}:${normalizeHydroText(h.content)}`)
     .join("|");
@@ -242,7 +254,13 @@ export async function chatWithBotDemo(
     }
 
     const reply = extractJsonReply(rawContent);
-    if (!reply) {
+    const normalizedReply = reply ? normalizeHydroText(reply) : "";
+    if (
+      !reply ||
+      reply.length > 900 ||
+      PROMPT_INJECTION_RE.test(normalizedReply) ||
+      OFF_TOPIC_RE.test(normalizedReply)
+    ) {
       return {
         reply: cfgScenario.fallbackReply,
         scenario,

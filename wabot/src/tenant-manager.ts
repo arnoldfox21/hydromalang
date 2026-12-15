@@ -36,6 +36,7 @@ interface TenantRuntime {
   botSentIds: Set<string>;
   handoverUntil: Map<string, number>;
   senderCooldownUntil: Map<string, number>;
+  senderHourlyCount: Map<string, { count: number; resetAt: number }>;
   orderForwardDedup: Map<string, number>;
   conversations: Map<string, ConversationBucket>;
 }
@@ -43,7 +44,10 @@ interface TenantRuntime {
 const MAX_RECONNECT_ATTEMPTS = 5;
 const CONVERSATION_TTL_MS = 30 * 60 * 1000;
 const SENDER_COOLDOWN_MS = 3000;
+const SENDER_HOURLY_WINDOW_MS = 60 * 60 * 1000;
+const SENDER_HOURLY_MAX = 20;
 const ORDER_FORWARD_DEDUP_MS = 2 * 60 * 1000;
+const MAX_MAP_ENTRIES = 2000;
 
 let baileysModulePromise: Promise<any> | null = null;
 async function loadBaileys(): Promise<any> {
@@ -70,6 +74,7 @@ function createEmptyRuntime(): TenantRuntime {
     botSentIds: new Set(),
     handoverUntil: new Map(),
     senderCooldownUntil: new Map(),
+    senderHourlyCount: new Map(),
     orderForwardDedup: new Map(),
     conversations: new Map(),
   };
@@ -111,6 +116,57 @@ function sleep(ms: number): Promise<void> {
 
 class TenantManager {
   private runtimes = new Map<string, TenantRuntime>();
+  private cleanupTimer: NodeJS.Timeout;
+
+  constructor() {
+    this.cleanupTimer = setInterval(() => this.pruneExpiredMaps(), 10 * 60 * 1000);
+    this.cleanupTimer.unref();
+  }
+
+  private pruneExpiredMaps(): void {
+    const now = Date.now();
+    for (const rt of this.runtimes.values()) {
+      for (const [k, exp] of rt.handoverUntil.entries()) {
+        if (exp <= now) rt.handoverUntil.delete(k);
+      }
+      for (const [k, exp] of rt.senderCooldownUntil.entries()) {
+        if (exp <= now) rt.senderCooldownUntil.delete(k);
+      }
+      for (const [k, bucket] of rt.senderHourlyCount.entries()) {
+        if (bucket.resetAt <= now) rt.senderHourlyCount.delete(k);
+      }
+      for (const [k, exp] of rt.orderForwardDedup.entries()) {
+        if (exp <= now) rt.orderForwardDedup.delete(k);
+      }
+      for (const [k, conv] of rt.conversations.entries()) {
+        if (now - conv.updatedAt > CONVERSATION_TTL_MS) rt.conversations.delete(k);
+      }
+      for (const map of [
+        rt.handoverUntil,
+        rt.senderCooldownUntil,
+        rt.senderHourlyCount,
+        rt.orderForwardDedup,
+        rt.conversations,
+      ] as Array<Map<string, unknown>>) {
+        while (map.size > MAX_MAP_ENTRIES) {
+          const firstKey = map.keys().next().value;
+          if (firstKey === undefined) break;
+          map.delete(firstKey);
+        }
+      }
+    }
+  }
+
+  deleteRuntime(tenantId: string): void {
+    const rt = this.runtimes.get(tenantId);
+    if (!rt) return;
+    if (rt.reconnectTimer) {
+      clearTimeout(rt.reconnectTimer);
+      rt.reconnectTimer = null;
+    }
+    this.closeCurrentSocket(rt);
+    this.runtimes.delete(tenantId);
+  }
 
   private getOrCreateRuntime(tenantId: string): TenantRuntime {
     let rt = this.runtimes.get(tenantId);
@@ -262,7 +318,10 @@ class TenantManager {
 
       let version: [number, number, number] = [2, 3000, 1015901307];
       try {
-        const latest = await fetchLatestBaileysVersion();
+        const latest = await Promise.race([
+          fetchLatestBaileysVersion(),
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), 5000)),
+        ]);
         if (latest?.version) {
           version = latest.version;
         }
@@ -293,61 +352,65 @@ class TenantManager {
       });
 
       sock.ev.on("connection.update", async (update: any) => {
-        const { connection, lastDisconnect, qr } = update;
+        try {
+          const { connection, lastDisconnect, qr } = update;
 
-        if (qr) {
-          try {
-            rt.qrDataUrl = await QRCode.toDataURL(qr, { margin: 2, width: 300 });
-            rt.qrUpdatedAt = new Date().toISOString();
-            rt.connectionState = "QR_READY";
-          } catch (err) {
-            console.warn(`[wabot:${tenantId}] QR render error:`, err);
-          }
-        }
-
-        if (connection === "open") {
-          rt.connectionState = "CONNECTED";
-          rt.qrDataUrl = null;
-          rt.qrUpdatedAt = null;
-          rt.connectedAt = new Date().toISOString();
-          rt.lastDisconnectReason = null;
-          rt.reconnectAttempts = 0;
-
-          const userJid = sock.user?.id || state.creds?.me?.id;
-          rt.botPhone = extractPhoneFromJid(userJid);
-          rt.botName = sock.user?.name || state.creds?.me?.name || tenant.name;
-          console.log(`[wabot:${tenantId}] Connected as ${rt.botPhone || "unknown"}`);
-        }
-
-        if (connection === "close") {
-          const statusCode =
-            lastDisconnect?.error?.output?.statusCode ?? lastDisconnect?.error?.statusCode;
-          const reasonMsg =
-            lastDisconnect?.error?.message || `Code ${statusCode ?? "unknown"}`;
-
-          rt.connectionState = "DISCONNECTED";
-          rt.qrDataUrl = null;
-          rt.lastDisconnectReason = reasonMsg;
-
-          const isLoggedOut =
-            statusCode === DisconnectReason?.loggedOut || statusCode === 401;
-
-          if (isLoggedOut) {
-            clearTenantAuth(tenantId);
-            rt.botPhone = null;
-            rt.botName = null;
-            rt.connectedAt = null;
-            console.warn(`[wabot:${tenantId}] Logged out (401), session cleared.`);
-            return;
+          if (qr) {
+            try {
+              rt.qrDataUrl = await QRCode.toDataURL(qr, { margin: 2, width: 300 });
+              rt.qrUpdatedAt = new Date().toISOString();
+              rt.connectionState = "QR_READY";
+            } catch (err) {
+              console.warn(`[wabot:${tenantId}] QR render error:`, err);
+            }
           }
 
-          if (!rt.manualStop && rt.reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
-            rt.reconnectAttempts += 1;
-            const delayMs = Math.min(30000, 3000 * rt.reconnectAttempts);
-            rt.reconnectTimer = setTimeout(() => {
-              this.connectTenant(tenantId, false).catch(() => {});
-            }, delayMs);
+          if (connection === "open") {
+            rt.connectionState = "CONNECTED";
+            rt.qrDataUrl = null;
+            rt.qrUpdatedAt = null;
+            rt.connectedAt = new Date().toISOString();
+            rt.lastDisconnectReason = null;
+            rt.reconnectAttempts = 0;
+
+            const userJid = sock.user?.id || state.creds?.me?.id;
+            rt.botPhone = extractPhoneFromJid(userJid);
+            rt.botName = sock.user?.name || state.creds?.me?.name || tenant.name;
+            console.log(`[wabot:${tenantId}] Connected as ${rt.botPhone || "unknown"}`);
           }
+
+          if (connection === "close") {
+            const statusCode =
+              lastDisconnect?.error?.output?.statusCode ?? lastDisconnect?.error?.statusCode;
+            const reasonMsg =
+              lastDisconnect?.error?.message || `Code ${statusCode ?? "unknown"}`;
+
+            rt.connectionState = "DISCONNECTED";
+            rt.qrDataUrl = null;
+            rt.lastDisconnectReason = reasonMsg;
+
+            const isLoggedOut =
+              statusCode === DisconnectReason?.loggedOut || statusCode === 401;
+
+            if (isLoggedOut) {
+              clearTenantAuth(tenantId);
+              rt.botPhone = null;
+              rt.botName = null;
+              rt.connectedAt = null;
+              console.warn(`[wabot:${tenantId}] Logged out (401), session cleared.`);
+              return;
+            }
+
+            if (!rt.manualStop && rt.reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
+              rt.reconnectAttempts += 1;
+              const delayMs = Math.min(30000, 3000 * rt.reconnectAttempts);
+              rt.reconnectTimer = setTimeout(() => {
+                this.connectTenant(tenantId, false).catch(() => {});
+              }, delayMs);
+            }
+          }
+        } catch (err) {
+          console.warn(`[wabot:${tenantId}] connection.update error:`, err);
         }
       });
 
@@ -480,6 +543,15 @@ class TenantManager {
     const cooldownExp = rt.senderCooldownUntil.get(remoteJid) || 0;
     if (cooldownExp > now) return;
     rt.senderCooldownUntil.set(remoteJid, now + SENDER_COOLDOWN_MS);
+
+    const hourlyBucket = rt.senderHourlyCount.get(remoteJid);
+    if (!hourlyBucket || hourlyBucket.resetAt <= now) {
+      rt.senderHourlyCount.set(remoteJid, { count: 1, resetAt: now + SENDER_HOURLY_WINDOW_MS });
+    } else if (hourlyBucket.count >= SENDER_HOURLY_MAX) {
+      return;
+    } else {
+      hourlyBucket.count += 1;
+    }
 
     // Maintain lightweight per-sender conversation history (last 6 turns, 30-min TTL)
     let bucket = rt.conversations.get(remoteJid);

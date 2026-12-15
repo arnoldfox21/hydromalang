@@ -27,11 +27,11 @@ export default function Navbar({
           {/* Logo */}
           <a href="/" className="flex items-center gap-2 group shrink-0">
             <img
-              src="https://cdn.hydromalang.com/logo.webp"
+              src="/images/logo/logo-landscape.webp"
               alt="Logo Hydro Malang"
-              width={120}
-              height={40}
-              className="h-9 sm:h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+              width={160}
+              height={80}
+              className="h-9 sm:h-11 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
             />
           </a>
 

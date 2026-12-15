@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { API_URL } from "@/lib/api";
+import { DEFAULT_SETTINGS } from "@/lib/defaults";
 
 interface ChatMessage {
   id: string;
@@ -35,6 +36,7 @@ function resolvePageContext(pathname: string): string {
   const path = pathname.toLowerCase();
   if (path.startsWith("/artikel")) return "artikel";
   if (path.startsWith("/tentang-kami")) return "tentang-kami";
+  if (path.startsWith("/bot-wa")) return "bot-wa";
   return "beranda";
 }
 
@@ -44,19 +46,25 @@ const HYDRO_LINK_LABELS: Readonly<Record<string, string>> = {
   "/#wilayah": "Area & Ongkir",
   "/#faq": "FAQ",
   "/tentang-kami/": "Tentang Kami",
+  "/bot-wa/": "Bot WhatsApp AI",
   "/artikel/": "Artikel Edukasi",
-  "/artikel/perbedaan-air-demineral-dan-air-mineral-biasa":
+  "/artikel/perbedaan-air-demineral-dan-air-mineral-biasa/":
     "Air Demineral vs Mineral",
-  "/artikel/panduan-memilih-ukuran-galon-cleo-12-8l-15l-19l":
+  "/artikel/panduan-memilih-ukuran-galon-cleo-12-8l-15l-19l/":
     "Panduan Ukuran Galon",
-  "/artikel/cara-menyimpan-galon-air-minum-agar-tetap-higienis":
+  "/artikel/cara-menyimpan-galon-air-minum-agar-tetap-higienis/":
     "Tips Simpan Galon",
-  "/artikel/kebutuhan-air-minum-harian-keluarga-di-malang":
+  "/artikel/kebutuhan-air-minum-harian-keluarga-di-malang/":
     "Kebutuhan Air Keluarga",
 };
 
+function isSafeSuggestedLink(href: string): boolean {
+  return href.startsWith("/") || href.startsWith("https://");
+}
+
 function linkLabel(href: string): string {
-  return HYDRO_LINK_LABELS[href] ?? href;
+  const normalized = href.startsWith("/artikel/") && !href.endsWith("/") ? `${href}/` : href;
+  return HYDRO_LINK_LABELS[normalized] ?? HYDRO_LINK_LABELS[href] ?? href;
 }
 
 export default function FloatingAssistantWidget() {
@@ -176,19 +184,14 @@ export default function FloatingAssistantWidget() {
         >
           <header className="flex items-center justify-between gap-2 border-b border-slate-100 bg-sky-50 px-4 py-3">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-600 text-white">
-                <svg
-                  className="h-4 w-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
-                </svg>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white p-1 shadow-xs ring-1 ring-sky-200/80 shrink-0">
+                <img
+                  src="/images/logo/logo-icon.webp"
+                  alt="Logo Hydro Malang"
+                  width={28}
+                  height={28}
+                  className="h-full w-full object-contain"
+                />
               </span>
               <div>
                 <h2 className="text-sm font-semibold text-slate-900">
@@ -201,7 +204,7 @@ export default function FloatingAssistantWidget() {
             </div>
             <div className="flex items-center gap-1">
               <a
-                href="https://wa.me/628133332112?text=Halo%20Hydro%20Malang,%20saya%20ingin%20bertanya%20atau%20pesan%20air%20minum%20Cleo."
+                href={`https://wa.me/${DEFAULT_SETTINGS.wa_number}?text=Halo%20Hydro%20Malang,%20saya%20ingin%20bertanya%20atau%20pesan%20air%20minum%20Cleo.`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="rounded-lg bg-emerald-600 px-2 py-1 text-[10px] font-bold text-white hover:bg-emerald-500 transition-colors"
@@ -272,7 +275,7 @@ export default function FloatingAssistantWidget() {
                   msg.suggestedLinks &&
                   msg.suggestedLinks.length > 0 && (
                     <div className="flex flex-wrap gap-1.5">
-                      {msg.suggestedLinks.map((href) => (
+                      {msg.suggestedLinks.filter(isSafeSuggestedLink).map((href) => (
                         <a
                           key={href}
                           href={href}
@@ -388,18 +391,14 @@ export default function FloatingAssistantWidget() {
             <path d="m6 6 12 12" />
           </svg>
         ) : (
-          <svg
-            className="h-4 w-4"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+          <img
+            src="/images/logo/logo-icon.webp"
+            alt=""
             aria-hidden="true"
-          >
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-          </svg>
+            width={22}
+            height={22}
+            className="h-5 w-5 rounded-full bg-white p-0.5 object-contain"
+          />
         )}
         <span>Asisten AI</span>
       </button>

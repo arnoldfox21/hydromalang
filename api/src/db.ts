@@ -17,6 +17,26 @@ fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 
 export const db = new Database(DB_PATH);
 db.pragma("journal_mode = WAL");
+db.pragma("busy_timeout = 5000");
+db.pragma("synchronous = NORMAL");
+db.pragma("foreign_keys = ON");
+
+export function checkDbHealth(): boolean {
+  try {
+    db.prepare("SELECT 1").get();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function closeDb(): void {
+  try {
+    db.close();
+  } catch {
+    // Ignore already closed
+  }
+}
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS products (

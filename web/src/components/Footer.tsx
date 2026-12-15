@@ -19,14 +19,17 @@ export default function Footer({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
           {/* Brand Info */}
           <div className="lg:col-span-2 space-y-4">
-            <a href="#beranda" className="inline-block">
+            <a
+              href="/#beranda"
+              className="inline-flex items-center rounded-xl bg-white px-3 py-1.5 shadow-xs"
+            >
               <img
-                src="https://cdn.hydromalang.com/logo.webp"
+                src="/images/logo/logo-landscape.webp"
                 alt="Logo Hydro Malang"
-                width={144}
-                height={48}
+                width={160}
+                height={80}
                 loading="lazy"
-                className="h-12 w-auto object-contain brightness-110"
+                className="h-10 sm:h-11 w-auto object-contain"
               />
             </a>
             <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-sm">
@@ -103,7 +106,7 @@ export default function Footer({
             <ul className="space-y-2 text-xs sm:text-sm">
               {products.map((prod) => (
                 <li key={prod.id}>
-                  <a href="#produk" className="hover:text-cyan-400 transition-colors">
+                  <a href="/#produk" className="hover:text-cyan-400 transition-colors">
                     {prod.name} — {formatRupiah(prod.price)}
                   </a>
                 </li>
