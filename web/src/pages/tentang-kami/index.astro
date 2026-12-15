@@ -1,0 +1,228 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Footer from "../../components/Footer";
+import { DEFAULT_PRODUCTS, DEFAULT_SETTINGS } from "../../lib/defaults";
+
+const waNumber = DEFAULT_SETTINGS.wa_number;
+const fullAddress =
+  "Perumahan Graha Merjosari Asri Kavling A, Cluster Melati, Merjosari, Lowokwaru, Kota Malang";
+const mapsUrl =
+  "https://www.google.com/maps/search/?api=1&query=Perumahan+Graha+Merjosari+Asri+Merjosari+Lowokwaru+Malang";
+
+const highlights = [
+  {
+    title: "100% Resmi Bersegel Pabrik",
+    desc: "Seluruh produk air murni demineral Cleo berasal dari distributor resmi dengan segel pabrik utuh dan tanggal kedaluwarsa jelas.",
+  },
+  {
+    title: "Antar Cepat 10–20 Menit",
+    desc: "Karena berlokasi langsung di Perumahan Graha Merjosari Asri Kavling A, Cluster Melati, kurir kami bisa mengantar pesanan dengan cepat ke rumah Anda.",
+  },
+  {
+    title: "Gratis Ongkir GMA (Min. Rp 50rb)",
+    desc: "Warga Perumahan Graha Merjosari Asri mendapatkan gratis ongkos kirim untuk minimal pembelian Rp 50.000. Layanan khusus antar barang sampai rumah (tidak melayani pemasangan ke dispenser).",
+  },
+  {
+    title: "Pembayaran Fleksibel & Mudah",
+    desc: "Pesan praktis lewat website ke WhatsApp atau Shopee untuk area Malang lainnya. Tersedia pembayaran COD (bayar di tempat), QRIS, dan Transfer Bank.",
+  },
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "AboutPage",
+      "@id": "https://hydromalang.com/tentang-kami/#page",
+      url: "https://hydromalang.com/tentang-kami/",
+      name: "Tentang Kami - Hydro Malang",
+      description:
+        "Profil resmi Hydro Malang, agen dan layanan pesan antar air minum mineral Cleo di Perumahan Graha Merjosari Asri Kavling A, Cluster Melati, Kota Malang.",
+    },
+    {
+      "@type": "LocalBusiness",
+      "@id": "https://hydromalang.com/#business",
+      name: "Hydro Malang",
+      url: "https://hydromalang.com/",
+      image: "https://cdn.hydromalang.com/logo.webp",
+      telephone: `+${waNumber}`,
+      priceRange: "Rp 19.000 - Rp 50.000",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress:
+          "Perumahan Graha Merjosari Asri Kavling A, Cluster Melati, Merjosari, Lowokwaru",
+        addressLocality: "Malang",
+        addressRegion: "Jawa Timur",
+        addressCountry: "ID",
+      },
+      areaServed: {
+        "@type": "Place",
+        name: "Perumahan Graha Merjosari Asri, Malang",
+      },
+      openingHours: "Mo-Su 07:00-21:00",
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Beranda",
+          item: "https://hydromalang.com/",
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Tentang Kami",
+          item: "https://hydromalang.com/tentang-kami/",
+        },
+      ],
+    },
+  ],
+};
+---
+
+<Layout
+  title="Tentang Kami - Agen Air Minum Cleo Graha Merjosari Asri | Hydro Malang"
+  description="Kenali Hydro Malang, agen air minum Cleo resmi bersegel pabrik yang berlokasi di Perumahan Graha Merjosari Asri Kavling A, Cluster Melati, Lowokwaru, Kota Malang."
+  keywords="tentang hydro malang, alamat hydro malang, agen cleo graha merjosari asri, galon cleo cluster melati merjosari, air minum lowokwaru malang"
+  canonical="https://hydromalang.com/tentang-kami/"
+  jsonLd={jsonLd}
+>
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2">
+        <img
+          src="https://cdn.hydromalang.com/logo.webp"
+          alt="Logo Hydro Malang"
+          width={120}
+          height={40}
+          class="h-9 w-auto object-contain"
+        />
+      </a>
+      <nav class="flex items-center gap-4 text-xs sm:text-sm font-semibold">
+        <a href="/" class="text-slate-600 hover:text-sky-600 transition-colors">
+          Beranda
+        </a>
+        <a href="/#produk" class="text-slate-600 hover:text-sky-600 transition-colors">
+          Produk
+        </a>
+        <a href="/artikel/" class="text-slate-600 hover:text-sky-600 transition-colors">
+          Artikel
+        </a>
+        <a
+          href="/#order-section"
+          class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs transition-colors"
+        >
+          Pesan Sekarang
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="py-10 sm:py-16 bg-linear-to-b from-sky-50/80 via-white to-white">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl space-y-4">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-100/80 border border-sky-200 text-sky-800 text-xs font-bold">
+            Tentang Hydro Malang
+          </span>
+          <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+            Agen Air Minum Cleo Resmi di{" "}
+            <span class="text-sky-600">Graha Merjosari Asri, Malang</span>
+          </h1>
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+            Hydro Malang hadir untuk memudahkan keluarga di Perumahan Graha Merjosari Asri dan Kota Malang mendapatkan air minum murni demineral Cleo resmi bersegel pabrik tanpa perlu repot keluar rumah.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
+          {highlights.map((item) => (
+            <div class="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-2xs space-y-1.5">
+              <h2 class="text-base font-bold text-slate-900">{item.title}</h2>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                {item.desc}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Lokasi & Kontak Resmi -->
+    <section class="py-10 sm:py-14 bg-slate-50/70 border-t border-slate-100">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">
+              Lokasi &amp; Kontak Resmi
+            </span>
+            <h2 class="text-2xl font-extrabold text-slate-900">
+              Alamat Hydro Malang
+            </h2>
+
+            <div class="space-y-3 text-sm text-slate-700">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  Alamat Lengkap
+                </div>
+                <p class="font-semibold text-slate-900 mt-0.5">
+                  {fullAddress}
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div>
+                  <div class="text-xs font-bold uppercase tracking-wider text-slate-400">
+                    Jam Operasional
+                  </div>
+                  <p class="font-semibold text-slate-900 mt-0.5">
+                    {DEFAULT_SETTINGS.operational_hours}
+                  </p>
+                </div>
+                <div>
+                  <div class="text-xs font-bold uppercase tracking-wider text-slate-400">
+                    WhatsApp Resmi
+                  </div>
+                  <p class="font-semibold text-slate-900 mt-0.5">
+                    +{waNumber}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col gap-3">
+            <a
+              href={mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm shadow-xs transition-colors"
+            >
+              <span>Buka Lokasi di Google Maps ↗</span>
+            </a>
+            <a
+              href={`https://wa.me/${waNumber}?text=${encodeURIComponent("Halo Hydro Malang, saya ingin bertanya tentang pemesanan air minum Cleo.")}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-xs transition-colors"
+            >
+              <span>Chat WhatsApp Resmi</span>
+            </a>
+            <a
+              href={DEFAULT_SETTINGS.shopee_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-700 font-bold text-sm transition-colors"
+            >
+              <span>Kunjungi Shopee Official Store ↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer products={DEFAULT_PRODUCTS} settings={DEFAULT_SETTINGS} />
+</Layout>

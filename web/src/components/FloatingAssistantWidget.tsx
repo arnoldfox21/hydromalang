@@ -34,6 +34,7 @@ const WELCOME_MESSAGE: ChatMessage = {
 function resolvePageContext(pathname: string): string {
   const path = pathname.toLowerCase();
   if (path.startsWith("/artikel")) return "artikel";
+  if (path.startsWith("/tentang-kami")) return "tentang-kami";
   return "beranda";
 }
 
@@ -42,6 +43,7 @@ const HYDRO_LINK_LABELS: Readonly<Record<string, string>> = {
   "/#order-section": "Form Pesan",
   "/#wilayah": "Area & Ongkir",
   "/#faq": "FAQ",
+  "/tentang-kami/": "Tentang Kami",
   "/artikel/": "Artikel Edukasi",
   "/artikel/perbedaan-air-demineral-dan-air-mineral-biasa":
     "Air Demineral vs Mineral",

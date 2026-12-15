@@ -6,6 +6,7 @@ const navLinks = [
   { name: "Produk", href: "#produk" },
   { name: "Cara Pesan", href: "#wilayah" },
   { name: "Artikel", href: "/artikel/" },
+  { name: "Tentang", href: "/tentang-kami/" },
   { name: "FAQ", href: "#faq" },
 ];
 

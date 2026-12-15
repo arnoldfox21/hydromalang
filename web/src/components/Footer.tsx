@@ -78,6 +78,11 @@ export default function Footer({
                 </a>
               </li>
               <li>
+                <a href="/tentang-kami/" className="hover:text-cyan-400 transition-colors">
+                  Tentang Kami
+                </a>
+              </li>
+              <li>
                 <a href="#faq" className="hover:text-cyan-400 transition-colors">
                   FAQ
                 </a>
@@ -125,6 +130,17 @@ export default function Footer({
                   className="text-orange-400 hover:text-orange-300 font-bold underline block"
                 >
                   Toko Shopee Official ↗
+                </a>
+              </div>
+              <div>
+                <span className="text-slate-200 font-semibold block">Alamat:</span>
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=Perumahan+Graha+Merjosari+Asri+Merjosari+Lowokwaru+Malang"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-slate-300 hover:text-cyan-400 transition-colors block"
+                >
+                  Perumahan Graha Merjosari Asri Kavling A, Cluster Melati, Merjosari, Lowokwaru, Kota Malang ↗
                 </a>
               </div>
               <div>

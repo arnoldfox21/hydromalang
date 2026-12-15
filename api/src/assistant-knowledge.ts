@@ -15,6 +15,7 @@ export const ALLOWED_HYDRO_LINKS = new Set<string>([
   "/#order-section",
   "/#wilayah",
   "/#faq",
+  "/tentang-kami/",
   "/artikel/",
   "/artikel/perbedaan-air-demineral-dan-air-mineral-biasa",
   "/artikel/panduan-memilih-ukuran-galon-cleo-12-8l-15l-19l",
@@ -169,6 +170,27 @@ export function buildHydroDocs(siteData: SiteData): HydroDoc[] {
             `${area.name} (${area.status}${area.estimate ? `, estimasi ${area.estimate}` : ""}): ${area.note}${area.sub_areas.length ? ` Cakupan: ${area.sub_areas.join(", ")}.` : ""}`
         )
         .join(" | "),
+    },
+    {
+      id: "doc-about-address",
+      title: "Tentang Kami & Alamat Lokasi Hydro Malang",
+      url: "/tentang-kami/",
+      keywords: [
+        "tentang",
+        "profil",
+        "alamat",
+        "lokasi",
+        "dimana",
+        "mana",
+        "kavling",
+        "cluster",
+        "melati",
+        "lowokwaru",
+        "maps",
+        "kontak",
+      ],
+      pageTags: ["tentang-kami", "/tentang-kami"],
+      text: `Hydro Malang berlokasi di Perumahan Graha Merjosari Asri Kavling A, Cluster Melati, Merjosari, Lowokwaru, Kota Malang. Jam operasional ${settings.operational_hours}, WhatsApp resmi +${settings.wa_number}.`,
     },
     ...faqs.map((faq, idx) => ({
       id: `doc-faq-${idx + 1}`,
