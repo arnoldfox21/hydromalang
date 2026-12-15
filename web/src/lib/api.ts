@@ -2,7 +2,7 @@ import { DEFAULT_SITE_DATA } from "./defaults";
 import type { SiteData } from "./types";
 
 export const API_URL = (
-  import.meta.env.PUBLIC_API_URL || "http://localhost:3010"
+  import.meta.env.PUBLIC_API_URL || "https://api.hydromalang.com"
 ).replace(/\/+$/, "");
 
 const TOKEN_STORAGE_KEY = "hm_admin_token";
