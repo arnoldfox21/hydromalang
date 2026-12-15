@@ -4,11 +4,17 @@ import "../styles/global.css";
 interface Props {
   title?: string;
   description?: string;
+  canonical?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>;
 }
 
 const {
   title = "Hydro Malang - Air Minum Mineral Cleo Asli & Antar Cepat Graha Merjosari Asri",
   description = "Hydro Malang menyediakan air minum mineral Cleo resmi bersegel pabrik. Antar cepat ke rumah, gratis ongkir minimal pembelian Rp 50.000 khusus Perumahan Graha Merjosari Asri, Malang.",
+  canonical = "https://hydromalang.com/",
+  noindex = false,
+  jsonLd,
 } = Astro.props;
 ---
 
@@ -16,7 +22,7 @@ const {
 <html lang="id" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0284c7" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -24,9 +30,25 @@ const {
       name="keywords"
       content="Hydro Malang, air mineral Cleo Malang, pesan galon Graha Merjosari Asri, air mineral Merjosari Malang, galon Cleo Malang"
     />
+
+    {noindex ? (
+      <meta name="robots" content="noindex, nofollow" />
+    ) : (
+      <link rel="canonical" href={canonical} />
+    )}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:site_name" content="Hydro Malang" />
+    <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content="/logo.png" />
+    <meta property="og:image" content="https://hydromalang.com/logo.webp" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content="https://hydromalang.com/logo.webp" />
 
     <link rel="icon" href="/images/favicon/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon/favicon-16x16.png" />
@@ -40,6 +62,10 @@ const {
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
+
+    {jsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    )}
   </head>
   <body class="min-h-screen bg-white text-slate-900 font-sans antialiased selection:bg-sky-500 selection:text-white">
     <slot />

@@ -23,7 +23,7 @@ export function clearAdminToken(): void {
 }
 
 export function resolveImageUrl(imagePath: string | null | undefined): string {
-  if (!imagePath) return "/images/products/cleo-galon-19L.png";
+  if (!imagePath) return "/images/products/cleo-galon-19L.webp";
   if (
     imagePath.startsWith("http://") ||
     imagePath.startsWith("https://") ||

@@ -21,13 +21,15 @@ export default function Navbar({
   return (
     <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 transition-all">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-18">
+        <div className="flex items-center justify-between h-14 sm:h-16">
           {/* Logo */}
-          <a href="#beranda" className="flex items-center gap-3 group shrink-0">
+          <a href="#beranda" className="flex items-center gap-2 group shrink-0">
             <img
-              src="/logo.png"
+              src="/logo.webp"
               alt="Logo Hydro Malang"
-              className="h-10 sm:h-11 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+              width={120}
+              height={40}
+              className="h-9 sm:h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
             />
           </a>
 
@@ -66,23 +68,31 @@ export default function Navbar({
             </a>
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-xl text-slate-700 hover:text-sky-600 hover:bg-slate-100 focus:outline-hidden"
-            aria-label="Toggle navigation menu"
-          >
-            {mobileMenuOpen ? (
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            ) : (
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            )}
-          </button>
+          {/* Mobile Quick Actions */}
+          <div className="flex md:hidden items-center gap-2">
+            <a
+              href="#produk"
+              className="px-3.5 py-1.5 rounded-xl bg-sky-600 active:scale-95 text-white font-bold text-xs shadow-2xs transition-transform"
+            >
+              Pesan
+            </a>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="p-2 rounded-xl text-slate-700 hover:text-sky-600 hover:bg-slate-100 focus:outline-hidden"
+              aria-label="Toggle navigation menu"
+            >
+              {mobileMenuOpen ? (
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              ) : (
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              )}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -94,7 +104,7 @@ export default function Navbar({
               key={link.name}
               href={link.href}
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:text-sky-600 hover:bg-slate-50"
+              className="block px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-700 hover:text-sky-600 hover:bg-slate-50"
             >
               {link.name}
             </a>
@@ -114,7 +124,7 @@ export default function Navbar({
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-600 text-white font-bold text-xs"
+              className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs"
             >
               <span>Chat WhatsApp</span>
             </a>

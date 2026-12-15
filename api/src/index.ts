@@ -47,6 +47,33 @@ const rawCorsOrigins = (process.env.CORS_ORIGIN || "*")
   .map((s) => s.trim())
   .filter(Boolean);
 
+// Security headers on all API responses
+app.use("*", async (c, next) => {
+  await next();
+  c.header("X-Content-Type-Options", "nosniff");
+  c.header("X-Frame-Options", "DENY");
+  c.header("Referrer-Policy", "no-referrer");
+});
+
+// Simple in-memory rate limiter for /api/auth/login (max 10 attempts / 15 min per IP)
+const loginAttempts = new Map<string, { count: number; resetAt: number }>();
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_MAX_ATTEMPTS = 10;
+
+function checkLoginRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const entry = loginAttempts.get(ip);
+  if (!entry || now > entry.resetAt) {
+    loginAttempts.set(ip, { count: 1, resetAt: now + LOGIN_WINDOW_MS });
+    return true;
+  }
+  if (entry.count >= LOGIN_MAX_ATTEMPTS) {
+    return false;
+  }
+  entry.count += 1;
+  return true;
+}
+
 app.use(
   "*",
   cors({
@@ -141,6 +168,18 @@ app.get("/uploads/:filename", (c) => {
 
 // Auth Routes
 app.post("/api/auth/login", async (c) => {
+  const ip =
+    c.req.header("cf-connecting-ip") ||
+    c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ||
+    "unknown";
+
+  if (!checkLoginRateLimit(ip)) {
+    return c.json(
+      { error: "Terlalu banyak percobaan login. Coba lagi dalam 15 menit." },
+      429
+    );
+  }
+
   const body = await c.req.json().catch(() => ({}));
   const email = String(body.email || "");
   const password = String(body.password || "");
@@ -186,7 +225,7 @@ app.post("/api/admin/products", async (c) => {
       .replace(/^-|-$/g, "")}-${Date.now().toString(36)}`;
 
   const image = String(
-    body.image || "/images/products/cleo-galon-19L.png"
+    body.image || "/images/products/cleo-galon-19L.webp"
   ).trim();
 
   const product = createProduct({
@@ -204,7 +243,7 @@ app.put("/api/admin/products", async (c) => {
 
   const existing = getProductById(String(body.id));
   const newImage = String(
-    body.image || "/images/products/cleo-galon-19L.png"
+    body.image || "/images/products/cleo-galon-19L.webp"
   ).trim();
 
   const product = updateProduct({
@@ -403,7 +442,7 @@ app.post("/api/admin/upload", async (c) => {
 
     if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
       return c.json(
-        { error: "Format file harus JPG, PNG, WebP, GIF, atau SVG." },
+        { error: "Format file harus JPG, PNG, atau WebP." },
         { status: 400 }
       );
     }

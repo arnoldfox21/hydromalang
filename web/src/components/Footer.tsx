@@ -21,9 +21,12 @@ export default function Footer({
           <div className="lg:col-span-2 space-y-4">
             <a href="#beranda" className="inline-block">
               <img
-                src="/logo.png"
+                src="/logo.webp"
                 alt="Logo Hydro Malang"
-                className="h-14 w-auto object-contain brightness-110"
+                width={144}
+                height={48}
+                loading="lazy"
+                className="h-12 w-auto object-contain brightness-110"
               />
             </a>
             <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-sm">

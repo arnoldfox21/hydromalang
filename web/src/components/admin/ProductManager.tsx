@@ -22,7 +22,7 @@ const EMPTY_PRODUCT: Omit<Product, "id"> = {
   unit: "/ galon",
   badge: "Cleo • Segel Resmi",
   description: "",
-  image: "/images/products/cleo-galon-19L.png",
+  image: "/images/products/cleo-galon-19L.webp",
   popular: false,
   in_stock: true,
   features: ["Produk resmi 100% bersegel pabrik"],
@@ -337,7 +337,7 @@ export default function ProductManager({
                   <div className="w-20 h-20 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center p-1 shrink-0 overflow-hidden">
                     <img
                       src={resolveImageUrl(
-                        editing.image || "/images/products/cleo-galon-19L.png"
+                        editing.image || "/images/products/cleo-galon-19L.webp"
                       )}
                       alt="Preview"
                       className="w-full h-full object-contain"
@@ -346,7 +346,7 @@ export default function ProductManager({
                   <div className="flex-1 space-y-2">
                     <input
                       type="file"
-                      accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
+                      accept="image/jpeg,image/png,image/webp"
                       onChange={handleImageUpload}
                       disabled={uploading}
                       className="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100"

@@ -20,7 +20,8 @@ COPY package*.json ./
 RUN npm install --omit=dev && apt-get purge -y python3 make g++ && apt-get autoremove -y && rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /app/dist ./dist
-RUN mkdir -p /app/data /app/uploads
+RUN mkdir -p /app/data /app/uploads && chown -R node:node /app
 
+USER node
 EXPOSE 3001
 CMD ["node", "dist/index.js"]

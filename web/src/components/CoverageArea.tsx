@@ -25,7 +25,7 @@ export default function CoverageArea({
   return (
     <section
       id="wilayah"
-      className="py-14 sm:py-18 bg-slate-50/70 border-t border-slate-100"
+      className="py-10 sm:py-16 bg-slate-50/70 border-t border-slate-100"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-8">

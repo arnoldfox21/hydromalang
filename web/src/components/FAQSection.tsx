@@ -16,7 +16,7 @@ export default function FAQSection({
   };
 
   return (
-    <section id="faq" className="py-16 sm:py-20 bg-white">
+    <section id="faq" className="py-10 sm:py-16 bg-white">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center space-y-2 mb-10">
           <span className="text-xs font-bold tracking-wider text-sky-600 uppercase">

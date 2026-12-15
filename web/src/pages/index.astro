@@ -1,8 +1,69 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import StorefrontApp from "../components/StorefrontApp";
+import { DEFAULT_FAQS, DEFAULT_PRODUCTS, DEFAULT_SETTINGS } from "../lib/defaults";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LocalBusiness",
+      "@id": "https://hydromalang.com/#business",
+      name: "Hydro Malang",
+      url: "https://hydromalang.com/",
+      image: "https://hydromalang.com/logo.webp",
+      telephone: `+${DEFAULT_SETTINGS.wa_number}`,
+      priceRange: "Rp 19.000 - Rp 50.000",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Perumahan Graha Merjosari Asri",
+        addressLocality: "Malang",
+        addressRegion: "Jawa Timur",
+        addressCountry: "ID",
+      },
+      areaServed: {
+        "@type": "Place",
+        name: "Perumahan Graha Merjosari Asri, Malang",
+      },
+      openingHours: "Mo-Su 07:00-21:00",
+    },
+    {
+      "@type": "ItemList",
+      name: "Katalog Produk Cleo Hydro Malang",
+      itemListElement: DEFAULT_PRODUCTS.map((p, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          "@type": "Product",
+          name: p.name,
+          image: `https://hydromalang.com${p.image}`,
+          brand: { "@type": "Brand", name: p.brand },
+          offers: {
+            "@type": "Offer",
+            priceCurrency: "IDR",
+            price: p.price,
+            availability: p.in_stock
+              ? "https://schema.org/InStock"
+              : "https://schema.org/OutOfStock",
+          },
+        },
+      })),
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: DEFAULT_FAQS.map((f) => ({
+        "@type": "Question",
+        name: f.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: f.answer,
+        },
+      })),
+    },
+  ],
+};
 ---
 
-<Layout>
+<Layout canonical="https://hydromalang.com/" jsonLd={jsonLd}>
   <StorefrontApp client:load />
 </Layout>

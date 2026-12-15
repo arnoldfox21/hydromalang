@@ -179,11 +179,11 @@ export function OrderCartProvider({
 
       {/* Sticky Bottom Cart Summary Bar */}
       {showStickyBar && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-xl">
-          <div className="bg-slate-900 text-white rounded-2xl px-4 py-3 shadow-2xl border border-slate-800 space-y-2">
-            <div className="flex items-center justify-between gap-4">
+        <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-xl">
+          <div className="bg-slate-900/95 backdrop-blur-md text-white rounded-2xl px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-2xl border border-slate-700/80 space-y-2">
+            <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <div className="text-xs font-medium truncate">
+                <div className="text-[11px] sm:text-xs font-medium truncate">
                   <span className="text-slate-300">
                     {totalItems} item
                     {totalFreeItems > 0 ? ` (+${totalFreeItems} Gratis)` : ""}
@@ -195,12 +195,12 @@ export function OrderCartProvider({
                     </span>
                   ) : (
                     <span className="text-amber-300 font-semibold">
-                      Tambah {formatRupiah(amountToFreeShipping)} lagi untuk Gratis Ongkir
+                      +{formatRupiah(amountToFreeShipping)} lagi Free Ongkir
                     </span>
                   )}
                 </div>
                 <div className="flex items-baseline gap-2 truncate mt-0.5">
-                  <span className="text-base font-extrabold text-white">
+                  <span className="text-sm sm:text-base font-extrabold text-white">
                     {formatRupiah(totalPrice)}
                   </span>
                   {totalSavings > 0 && (
@@ -212,9 +212,9 @@ export function OrderCartProvider({
               </div>
               <a
                 href="#order-section"
-                className="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition-colors"
+                className="shrink-0 inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-extrabold text-xs sm:text-sm transition-all"
               >
-                <span>Lanjut Pesan</span>
+                <span>Checkout</span>
                 <svg
                   className="w-4 h-4"
                   fill="none"

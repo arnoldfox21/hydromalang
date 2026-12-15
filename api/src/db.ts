@@ -32,7 +32,7 @@ db.exec(`
     unit TEXT NOT NULL DEFAULT '/ galon',
     badge TEXT NOT NULL DEFAULT '',
     description TEXT NOT NULL DEFAULT '',
-    image TEXT NOT NULL DEFAULT '/images/products/cleo-galon-19L.png',
+    image TEXT NOT NULL DEFAULT '/images/products/cleo-galon-19L.webp',
     popular INTEGER NOT NULL DEFAULT 0,
     in_stock INTEGER NOT NULL DEFAULT 1,
     features TEXT NOT NULL DEFAULT '[]',

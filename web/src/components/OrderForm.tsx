@@ -8,6 +8,13 @@ import { calculateProductLine, getDiscountInfo, getPromoInfo } from "@/lib/promo
 import type { Product } from "@/lib/types";
 import { useOrderCart } from "./OrderCartContext";
 
+const DELIVERY_SLOTS = [
+  { label: "Segera (10–20m)", value: "Hari Ini - Segera (10–20 Menit)" },
+  { label: "Pagi (08–11)", value: "Hari Ini - Pagi (08.00–11.00)" },
+  { label: "Siang (12–15)", value: "Hari Ini - Siang (12.00–15.00)" },
+  { label: "Sore (16–19)", value: "Hari Ini - Sore (16.00–19.00)" },
+];
+
 export default function OrderForm({
   products = DEFAULT_PRODUCTS,
   waNumber = "62895702831600",
@@ -36,9 +43,7 @@ export default function OrderForm({
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
-  const [deliveryTime, setDeliveryTime] = useState(
-    "Hari Ini - Segera (10–20 Menit)"
-  );
+  const [deliveryTime, setDeliveryTime] = useState(DELIVERY_SLOTS[0].value);
   const [notes, setNotes] = useState("");
   const [fallbackProductId, setFallbackProductId] = useState(
     productOptions[0]?.id || ""
@@ -58,6 +63,10 @@ export default function OrderForm({
   const remainingForFreeShipping = Math.max(
     0,
     FREE_SHIPPING_MIN_ORDER - effectiveTotal
+  );
+  const freeShippingProgress = Math.min(
+    100,
+    Math.round((effectiveTotal / FREE_SHIPPING_MIN_ORDER) * 100)
   );
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -153,12 +162,12 @@ Mohon konfirmasi pengantaran. Terima kasih!`;
   return (
     <section
       id="order-section"
-      className="py-14 sm:py-18 bg-slate-900 text-white"
+      className="py-12 sm:py-18 bg-slate-900 text-white"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Left Column: Summary & Info */}
-          <div className="lg:col-span-5 space-y-5">
+          <div className="lg:col-span-5 space-y-4 sm:space-y-5">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">
                 Checkout Cepat
@@ -171,7 +180,7 @@ Mohon konfirmasi pengantaran. Terima kasih!`;
               </p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-slate-800/70 border border-slate-700/80 space-y-3 text-xs">
+            <div className="p-4 sm:p-5 rounded-2xl bg-slate-800/70 border border-slate-700/80 space-y-2.5 text-xs">
               <div className="flex items-center justify-between">
                 <span className="text-slate-400">WhatsApp CS</span>
                 <span className="font-bold text-white">
@@ -201,7 +210,7 @@ Mohon konfirmasi pengantaran. Terima kasih!`;
 
           {/* Right Column: Order Form Card */}
           <div className="lg:col-span-7">
-            <div className="bg-white text-slate-900 rounded-2xl p-5 sm:p-7 shadow-xl space-y-5">
+            <div className="bg-white text-slate-900 rounded-2xl p-4 sm:p-7 shadow-xl space-y-5">
               {/* Subtle Area Notice */}
               <div className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="text-slate-600 font-medium">
@@ -227,7 +236,7 @@ Mohon konfirmasi pengantaran. Terima kasih!`;
                     </label>
                     <a
                       href="#produk"
-                      className="text-[11px] font-semibold text-sky-600 hover:underline"
+                      className="text-xs font-semibold text-sky-600 hover:underline"
                     >
                       + Tambah varian lain
                     </a>
@@ -250,7 +259,7 @@ Mohon konfirmasi pengantaran. Terima kasih!`;
                             className="p-3 flex items-center justify-between gap-3"
                           >
                             <div className="min-w-0">
-                              <div className="text-xs font-bold text-slate-900 truncate">
+                              <div className="text-xs sm:text-sm font-bold text-slate-900 truncate">
                                 {entry.product.name}
                               </div>
                               <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5">
@@ -290,17 +299,17 @@ Mohon konfirmasi pengantaran. Terima kasih!`;
                               <button
                                 type="button"
                                 onClick={() => addItem(entry.product.id, -1)}
-                                className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
+                                className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-sm cursor-pointer"
                               >
                                 −
                               </button>
-                              <span className="w-6 text-center text-xs font-extrabold">
+                              <span className="w-6 text-center text-xs sm:text-sm font-extrabold">
                                 {entry.quantity}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => addItem(entry.product.id, 1)}
-                                className="w-7 h-7 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs cursor-pointer"
+                                className="w-8 h-8 rounded-lg bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-bold text-sm cursor-pointer"
                               >
                                 +
                               </button>
@@ -345,7 +354,7 @@ Mohon konfirmasi pengantaran. Terima kasih!`;
                         <select
                           value={fallbackProductId}
                           onChange={(e) => setFallbackProductId(e.target.value)}
-                          className="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-white focus:outline-hidden focus:border-sky-500"
+                          className="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm font-semibold text-slate-800 bg-white focus:outline-hidden focus:border-sky-500"
                         >
                           {productOptions.map((p) => {
                             const pPromo = getPromoInfo(p, 0);
@@ -363,17 +372,17 @@ Mohon konfirmasi pengantaran. Terima kasih!`;
                             onClick={() =>
                               setFallbackQty((q) => Math.max(1, q - 1))
                             }
-                            className="w-7 h-7 rounded-lg bg-white border border-slate-200 font-bold text-xs cursor-pointer"
+                            className="w-8 h-8 rounded-lg bg-white border border-slate-200 font-bold text-sm cursor-pointer"
                           >
                             −
                           </button>
-                          <span className="text-xs font-extrabold">
+                          <span className="text-sm font-extrabold">
                             {fallbackQty}
                           </span>
                           <button
                             type="button"
                             onClick={() => setFallbackQty((q) => q + 1)}
-                            className="w-7 h-7 rounded-lg bg-sky-600 text-white font-bold text-xs cursor-pointer"
+                            className="w-8 h-8 rounded-lg bg-sky-600 text-white font-bold text-sm cursor-pointer"
                           >
                             +
                           </button>
@@ -437,21 +446,27 @@ Mohon konfirmasi pengantaran. Terima kasih!`;
                       </span>
                     </div>
                   ) : (
-                    <div className="mt-2.5 px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex flex-wrap items-center justify-between gap-2">
-                      <span>
-                        Tambah{" "}
-                        <strong>{formatRupiah(remainingForFreeShipping)}</strong>{" "}
-                        lagi untuk <strong>Gratis Ongkir</strong> (Min.{" "}
-                        {formatRupiah(FREE_SHIPPING_MIN_ORDER)}). Di bawah{" "}
-                        {formatRupiah(FREE_SHIPPING_MIN_ORDER)}, ongkir
-                        menyesuaikan.
-                      </span>
-                      <a
-                        href="#produk"
-                        className="font-bold text-amber-800 underline shrink-0"
-                      >
-                        + Tambah produk
-                      </a>
+                    <div className="mt-2.5 px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span>
+                          Tambah{" "}
+                          <strong>{formatRupiah(remainingForFreeShipping)}</strong>{" "}
+                          lagi untuk <strong>Gratis Ongkir</strong> (Min.{" "}
+                          {formatRupiah(FREE_SHIPPING_MIN_ORDER)}).
+                        </span>
+                        <a
+                          href="#produk"
+                          className="font-bold text-amber-800 underline shrink-0"
+                        >
+                          + Tambah
+                        </a>
+                      </div>
+                      <div className="w-full h-1.5 bg-amber-200/70 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-amber-500 rounded-full transition-all duration-300"
+                          style={{ width: `${freeShippingProgress}%` }}
+                        />
+                      </div>
                     </div>
                   )}
                 </div>
@@ -465,18 +480,21 @@ Mohon konfirmasi pengantaran. Terima kasih!`;
                     <input
                       type="text"
                       required
+                      autoComplete="name"
                       placeholder="Nama Anda *"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:border-sky-500"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-hidden focus:border-sky-500"
                     />
                     <input
                       type="tel"
                       required
+                      autoComplete="tel"
+                      inputMode="tel"
                       placeholder="No. WhatsApp *"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:border-sky-500"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-hidden focus:border-sky-500"
                     />
                   </div>
                   <input
@@ -485,40 +503,44 @@ Mohon konfirmasi pengantaran. Terima kasih!`;
                     placeholder="Blok & Nomor Rumah (Contoh: Cluster Melati B-12) *"
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:border-sky-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-hidden focus:border-sky-500"
                   />
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <select
-                      value={deliveryTime}
-                      onChange={(e) => setDeliveryTime(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-hidden focus:border-sky-500"
-                    >
-                      <option value="Hari Ini - Segera (10–20 Menit)">
-                        Segera (10–20 Menit)
-                      </option>
-                      <option value="Hari Ini - Pagi (08.00–11.00)">
-                        Pagi (08.00–11.00)
-                      </option>
-                      <option value="Hari Ini - Siang (12.00–15.00)">
-                        Siang (12.00–15.00)
-                      </option>
-                      <option value="Hari Ini - Sore (16.00–19.00)">
-                        Sore (16.00–19.00)
-                      </option>
-                    </select>
-                    <input
-                      type="text"
-                      placeholder="Catatan (opsional, mis. tukar galon)"
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:border-sky-500"
-                    />
+
+                  {/* Quick-tap Delivery Time Pills */}
+                  <div>
+                    <span className="block text-[11px] font-semibold text-slate-500 mb-1.5">
+                      Pilih Waktu Antar:
+                    </span>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {DELIVERY_SLOTS.map((slot) => (
+                        <button
+                          key={slot.value}
+                          type="button"
+                          onClick={() => setDeliveryTime(slot.value)}
+                          className={`px-2.5 py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                            deliveryTime === slot.value
+                              ? "bg-sky-600 text-white border-sky-600 shadow-2xs"
+                              : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                          }`}
+                        >
+                          {slot.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
+
+                  <input
+                    type="text"
+                    placeholder="Catatan (opsional, mis. tukar galon)"
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-hidden focus:border-sky-500"
+                  />
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>Kirim Pesanan via WhatsApp</span>
                   <svg
