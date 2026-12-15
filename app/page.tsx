@@ -1,11 +1,8 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
-import QualityFeatures from "@/components/QualityFeatures";
 import ProductSection from "@/components/ProductSection";
-import WaterCalculator from "@/components/WaterCalculator";
-import PurificationProcess from "@/components/PurificationProcess";
-import CoverageArea from "@/components/CoverageArea";
 import OrderForm from "@/components/OrderForm";
+import CoverageArea from "@/components/CoverageArea";
 import FAQSection from "@/components/FAQSection";
 import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
@@ -15,8 +12,7 @@ import { getSiteData } from "@/lib/data";
 export const revalidate = 60;
 
 export default async function Home() {
-  const { products, brands, settings, coverageAreas, faqs } =
-    await getSiteData();
+  const { products, settings, coverageAreas, faqs } = await getSiteData();
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-900 overflow-x-clip selection:bg-sky-500 selection:text-white">
@@ -31,24 +27,6 @@ export default async function Home() {
 
           <ProductSection
             products={products}
-            brands={brands}
-            waNumber={settings.wa_number}
-            shopeeUrl={settings.shopee_url}
-          />
-
-          <QualityFeatures />
-
-          <section className="pb-16 sm:pb-20 bg-white">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-                <PurificationProcess />
-                <WaterCalculator products={products} />
-              </div>
-            </div>
-          </section>
-
-          <CoverageArea
-            coverageAreas={coverageAreas}
             shopeeUrl={settings.shopee_url}
           />
 
@@ -60,13 +38,18 @@ export default async function Home() {
             operationalHours={settings.operational_hours}
           />
 
+          <CoverageArea
+            coverageAreas={coverageAreas}
+            shopeeUrl={settings.shopee_url}
+          />
+
           <FAQSection faqs={faqs} shopeeUrl={settings.shopee_url} />
         </main>
+
+        <FloatingWhatsApp waNumber={settings.wa_number} />
       </OrderCartProvider>
 
       <Footer products={products} settings={settings} />
-
-      <FloatingWhatsApp waNumber={settings.wa_number} />
     </div>
   );
 }

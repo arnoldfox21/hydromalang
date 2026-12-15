@@ -7,6 +7,8 @@ import type {
   SiteSettings,
 } from "./types";
 
+export const FREE_SHIPPING_MIN_ORDER = 50000;
+
 export function formatRupiah(amount: number): string {
   return `Rp ${amount.toLocaleString("id-ID")}`;
 }
@@ -18,7 +20,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   free_shipping_area: "Perumahan Graha Merjosari Asri",
   delivery_estimate: "10 - 20 Menit",
   operational_hours: "Setiap Hari: 07.00 - 21.00 WIB",
-  promo_badge: "Air Mineral Populer Resmi • Gratis Ongkir Graha Merjosari Asri",
+  promo_badge: "Stok Resmi Cleo • Gratis Ongkir GMA (Min. Belanja Rp 50rb)",
 };
 
 export const DEFAULT_BRANDS: Brand[] = [
@@ -96,12 +98,12 @@ export const DEFAULT_PRODUCTS: Product[] = [
     unit: "/ galon",
     badge: "Cleo • Slim & Ringan",
     description:
-      "Galon Cleo ukuran 12.8 Liter ukuran slim yang ringan dan hemat tempat. Solusi tepat agar mudah diangkat dan dipasang langsung ke dispenser.",
+      "Galon Cleo ukuran 12.8 Liter ukuran slim yang ringan dan hemat tempat.",
     image: "/images/products/cleo-12L.jpeg",
     popular: false,
     in_stock: true,
     features: [
-      "Volume 12.8 Liter ramah dispenser",
+      "Volume 12.8 Liter, lebih ringan & praktis",
       "Bobot lebih ringan, mudah diangkat",
       "Air murni Cleo berstandar nano filter",
       "Segel resmi ganda dari pabrik Cleo",
@@ -131,7 +133,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
       "Desain galon dengan pegangan praktis",
       "Kemurnian terjaga dengan segel pabrik",
       "Bebas bromat & bebas mikroplastik",
-      "Siap antar kilat tanpa ongkir",
+      "Gratis ongkir min. belanja Rp 50.000 (GMA)",
     ],
     wa_text:
       "Halo Hydro Malang, saya warga Graha Merjosari Asri ingin pesan *Cleo Air 15L* (Rp 20.000).\n\nMohon konfirmasi ketersediaan dan pengantaran ke rumah saya. Terima kasih!",
@@ -157,7 +159,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
       "Galon resmi bebas BPA 100% Food Grade",
       "Cocok untuk pelanggan baru atau tambah stok",
       "Tutup bersegel asli langsung dari pabrik",
-      "Langsung dibantu pasang ke dispenser",
+      "Pengantaran langsung ke alamat rumah",
     ],
     wa_text:
       "Halo Hydro Malang, saya warga Graha Merjosari Asri ingin pesan *Cleo Air 19L + Galon* (Rp 50.000).\n\nMohon konfirmasi ketersediaan dan pengantaran ke rumah saya. Terima kasih!",
@@ -169,12 +171,12 @@ export const DEFAULT_COVERAGE_AREAS: CoverageAreaItem[] = [
   {
     id: "graha-merjosari-asri",
     name: "Perumahan Graha Merjosari Asri (Aktif)",
-    note: "Pengantaran kurir langsung 100% GRATIS ONGKIR tanpa minimal order.",
+    note: "Pengantaran kurir langsung. Gratis ongkir untuk pembelian minimal Rp 50.000.",
     status: "TERSEDIA SEKARANG",
     is_primary: true,
     sub_areas: ["Cluster Melati", "Cluster Anggrek", "Cluster Lavender"],
     estimate: "10 - 20 Menit",
-    badge: "100% GRATIS ONGKIR",
+    badge: "GRATIS ONGKIR MIN. 50RB",
     sort_order: 1,
   },
   {
@@ -228,51 +230,42 @@ export const DEFAULT_FAQS: FAQItem[] = [
     id: "faq-1",
     question: "Bagaimana cara memesan air mineral di Hydro Malang?",
     answer:
-      "Pemesanan sangat mudah! Bagi warga Perumahan Graha Merjosari Asri, Anda bisa langsung menekan tombol 'Pesan via WhatsApp' atau mengisi formulir pemesanan untuk pengantaran langsung bebas ongkir. Bagi Anda yang berada di luar Graha Merjosari, silakan pesan langsung melalui toko Shopee resmi kami.",
+      "Pilih produk yang diinginkan lalu isi formulir pemesanan untuk mengirim detail pesanan langsung ke WhatsApp kami (khusus antar barang ke alamat di Perumahan Graha Merjosari Asri, gratis ongkir min. belanja Rp 50.000). Untuk area di luar Graha Merjosari Asri, silakan pesan melalui toko Shopee resmi kami.",
     shopee_link: true,
     sort_order: 1,
   },
   {
     id: "faq-2",
     question:
-      "Wilayah mana saja yang dijangkau dan bagaimana ketentuan gratis ongkirnya?",
+      "Wilayah mana saja yang dijangkau dan apa syarat gratis ongkirnya?",
     answer:
-      "Pengantaran kurir kilat langsung 100% GRATIS ONGKIR berlaku khusus untuk warga Perumahan Graha Merjosari Asri (Cluster Melati, Anggrek, dan Lavender). Untuk seluruh wilayah lainnya di Kota Malang dan sekitarnya, pemesanan dilayani via Shopee dengan opsi kurir Instant, Same Day, maupun Reguler.",
+      "Pengantaran langsung via WhatsApp melayani warga Perumahan Graha Merjosari Asri (Cluster Melati, Anggrek, dan Lavender) dengan gratis ongkir untuk minimal pembelian Rp 50.000. Untuk belanja di bawah Rp 50.000, ongkir menyesuaikan dan dikonfirmasi via WhatsApp. Wilayah Malang lainnya dilayani via Shopee.",
     shopee_link: true,
     sort_order: 2,
   },
   {
     id: "faq-3",
-    question: "Merek air mineral apa saja yang dijual di Hydro Malang?",
+    question: "Apakah produk Cleo yang dijual dijamin asli dan bersegel resmi?",
     answer:
-      "Kami menjual air minum mineral bermerek populer yang sudah terpercaya di Indonesia seperti Cleo, Club, dan lainnya. Saat ini, stok yang tersedia untuk dipesan adalah merek Cleo (tersedia kemasan galon 19L, 15L, 12.8L, dan kemasan kecil). Merek populer lainnya akan segera hadir bertahap.",
+      "Pasti! Seluruh produk Cleo (kemasan galon 19L, 15L, 12.8L, dan kemasan kecil) dijamin 100% original dari jalur distribusi resmi pabrik, bersegel utuh dengan tutup resmi dan hologram pengaman.",
     shopee_link: false,
     sort_order: 3,
   },
   {
     id: "faq-4",
-    question: "Apakah produk Cleo yang dijual dijamin asli dan bersegel resmi?",
+    question: "Bagaimana jika saya belum memiliki galon kosong sebelumnya?",
     answer:
-      "Pasti! Seluruh produk Cleo yang kami sediakan dijamin 100% original, langsung dari jalur distribusi resmi pabrik, bersegel utuh dengan tutup resmi dan hologram pengaman. Bebas dari risiko kontaminasi dan pemalsuan.",
+      "Anda bisa memilih varian 'Cleo Air 19L + Galon' seharga Rp 50.000 yang sudah lengkap termasuk galon baru resmi 100% BPA-Free Food Grade beserta isi air murni Cleo 19 Liter.",
     shopee_link: false,
     sort_order: 4,
   },
   {
     id: "faq-5",
-    question: "Bagaimana jika saya belum memiliki galon sebelumnya?",
+    question: "Berapa lama estimasi pengantaran pesanan sampai di rumah?",
     answer:
-      "Anda bisa memilih varian 'Cleo Air 19L + Galon' seharga Rp 50.000 yang sudah lengkap termasuk galon baru resmi 100% BPA-Free Food Grade plus isi air murni Cleo 19 Liter siap pakai di dispenser. Tersedia baik via pemesanan langsung maupun di Shopee.",
+      "Untuk warga Perumahan Graha Merjosari Asri, pesanan diantar langsung ke alamat rumah Anda rata-rata dalam 10 - 20 menit setelah konfirmasi WhatsApp. Untuk pemesanan via Shopee di luar area, estimasi mengikuti layanan kurir yang dipilih.",
     shopee_link: false,
     sort_order: 5,
-  },
-  {
-    id: "faq-6",
-    question:
-      "Berapa lama estimasi pengantaran pesanan sampai di rumah?",
-    answer:
-      "Untuk warga Perumahan Graha Merjosari Asri, kurir standby sehingga pesanan tiba rata-rata dalam 10 - 20 menit setelah konfirmasi WhatsApp, dan kurir siap membantu angkat ke dispenser. Untuk pemesanan via Shopee di luar area, estimasi pengiriman disesuaikan dengan layanan pilihan Anda (Shopee Instant tiba dalam hitungan jam).",
-    shopee_link: false,
-    sort_order: 6,
   },
 ];
 

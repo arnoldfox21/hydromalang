@@ -17,23 +17,26 @@ export default function CoverageArea({
         ? primary.sub_areas
         : ["Cluster Melati", "Cluster Anggrek", "Cluster Lavender"],
     estimate: primary.estimate || "10 - 20 Menit",
-    badge: primary.badge || "100% GRATIS ONGKIR",
+    badge: "GRATIS ONGKIR MIN. 50RB",
   };
 
   const shopeeRegions = coverageAreas.filter((a) => !a.is_primary);
 
   return (
-    <section id="wilayah" className="py-16 sm:py-20 bg-slate-50/70 border-t border-slate-100">
+    <section
+      id="wilayah"
+      className="py-14 sm:py-18 bg-slate-50/70 border-t border-slate-100"
+    >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl mb-10">
+        <div className="max-w-2xl mb-8">
           <span className="text-xs font-bold tracking-wider text-sky-600 uppercase">
             Jangkauan &amp; Cara Pesan
           </span>
           <h2 className="mt-1.5 text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Dua Jalur Pemesanan Mudah
+            Area Layanan &amp; Cara Pesan
           </h2>
           <p className="mt-2 text-sm text-slate-600">
-            Kami memisahkan jalur pengiriman agar warga perumahan mendapat pengantaran tercepat, sementara area Malang lainnya tetap terlayani via Shopee.
+            Pengantaran langsung khusus warga Perumahan Graha Merjosari Asri, sementara area Malang lainnya dilayani via Shopee.
           </p>
         </div>
 
@@ -52,8 +55,9 @@ export default function CoverageArea({
 
               <h3 className="text-2xl font-extrabold">{activeRegion.name}</h3>
               <p className="text-sm text-emerald-50 leading-relaxed">
-                Khusus warga perumahan Graha Merjosari Asri. Tidak ada minimum order — kurir siap antar dalam{" "}
-                <strong className="text-white">{activeRegion.estimate}</strong> dan bantu pasang ke dispenser.
+                Khusus warga Perumahan Graha Merjosari Asri. Pesanan diantar langsung ke alamat dalam{" "}
+                <strong className="text-white">{activeRegion.estimate}</strong>. Gratis ongkir untuk minimal pembelian{" "}
+                <strong className="text-white">Rp 50.000</strong> (di bawah Rp 50.000 ongkir menyesuaikan).
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
@@ -62,8 +66,16 @@ export default function CoverageArea({
                     key={idx}
                     className="flex items-center gap-2 text-xs font-medium bg-white/15 px-3 py-2 rounded-xl"
                   >
-                    <svg className="w-4 h-4 text-emerald-200 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                    <svg
+                      className="w-4 h-4 text-emerald-200 shrink-0"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                        clipRule="evenodd"
+                      />
                     </svg>
                     <span>{area}</span>
                   </div>
@@ -73,15 +85,25 @@ export default function CoverageArea({
 
             <div className="mt-6 pt-5 border-t border-white/20 flex flex-wrap items-center justify-between gap-3">
               <span className="text-xs text-emerald-100">
-                Bayar di tempat (COD) / QRIS
+                Bayar di tempat (COD) / QRIS / Transfer
               </span>
               <a
                 href="#order-section"
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white text-emerald-800 hover:bg-emerald-50 font-bold text-xs transition-colors"
               >
-                <span>Pesan via WhatsApp</span>
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                <span>Pesan Sekarang</span>
+                <svg
+                  className="w-3.5 h-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2.5}
+                    d="M14 5l7 7m0 0l-7 7m7-7H3"
+                  />
                 </svg>
               </a>
             </div>
@@ -103,7 +125,7 @@ export default function CoverageArea({
                 Luar Area / Malang Raya
               </h3>
               <p className="text-sm text-slate-600 leading-relaxed">
-                Berada di luar Graha Merjosari Asri? Seluruh produk Cleo tersedia di Toko Shopee kami dengan pilihan pengiriman instan maupun reguler.
+                Berada di luar Graha Merjosari Asri? Seluruh produk Cleo tersedia di Toko Shopee kami dengan pilihan kurir instan maupun reguler.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
@@ -112,8 +134,12 @@ export default function CoverageArea({
                     key={idx}
                     className="p-3 rounded-xl bg-slate-50 border border-slate-200/70"
                   >
-                    <div className="text-xs font-bold text-slate-800">{reg.name}</div>
-                    <div className="text-[11px] text-slate-500 mt-0.5">{reg.note}</div>
+                    <div className="text-xs font-bold text-slate-800">
+                      {reg.name}
+                    </div>
+                    <div className="text-[11px] text-slate-500 mt-0.5">
+                      {reg.note}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -130,8 +156,18 @@ export default function CoverageArea({
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs transition-colors"
               >
                 <span>Buka Toko Shopee</span>
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                <svg
+                  className="w-3.5 h-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                  />
                 </svg>
               </a>
             </div>

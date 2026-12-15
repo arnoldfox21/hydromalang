@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://hydromalang.com"),
   title: "Hydro Malang - Air Minum Mineral Populer & Antar Cepat Graha Merjosari Asri",
   description:
-    "Hydro Malang menyediakan air minum mineral bermerek populer seperti Cleo, Club, dan lainnya. Siap antar kilat 100% gratis ongkir khusus Perumahan Graha Merjosari Asri, Malang.",
+    "Hydro Malang menyediakan air minum mineral Cleo resmi bersegel pabrik. Antar cepat ke rumah, gratis ongkir minimal pembelian Rp 50.000 khusus Perumahan Graha Merjosari Asri, Malang.",
   keywords: [
     "Hydro Malang",
     "air mineral Cleo Malang",

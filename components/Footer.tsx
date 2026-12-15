@@ -32,7 +32,7 @@ export default function Footer({
               </div>
             </Link>
             <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-sm">
-              Hydro Malang menyediakan air minum mineral bermerek populer dan terpercaya seperti Cleo, Club, dan lainnya. Khusus Perumahan Graha Merjosari Asri gratis ongkir kurir kilat, serta melayani pemesanan ke seluruh wilayah Malang lewat toko online Shopee resmi kami.
+              Hydro Malang menyediakan air minum mineral Cleo resmi bersegel pabrik. Pengantaran langsung gratis ongkir min. belanja Rp 50.000 khusus Perumahan Graha Merjosari Asri, serta melayani seluruh wilayah Malang lewat toko Shopee resmi kami.
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-2 text-xs font-semibold text-slate-300">
               <span className="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">Brand Resmi Cleo</span>
@@ -65,13 +65,13 @@ export default function Footer({
                 </a>
               </li>
               <li>
-                <a href="#kualitas" className="hover:text-cyan-400 transition-colors">
-                  Kualitas &amp; Kalkulator
+                <a href="#wilayah" className="hover:text-cyan-400 transition-colors">
+                  Cara Pesan &amp; Wilayah
                 </a>
               </li>
               <li>
-                <a href="#wilayah" className="hover:text-cyan-400 transition-colors">
-                  Cara Pesan &amp; Wilayah
+                <a href="#order-section" className="hover:text-cyan-400 transition-colors">
+                  Form Pemesanan
                 </a>
               </li>
               <li>
@@ -105,7 +105,7 @@ export default function Footer({
             </h4>
             <div className="space-y-2 text-xs leading-relaxed">
               <div>
-                <span className="text-slate-200 font-semibold block">Kurir Kilat (100% Gratis Ongkir):</span>
+                <span className="text-slate-200 font-semibold block">Kurir Langsung (Gratis Ongkir Min. Rp 50rb):</span>
                 <span className="text-emerald-400 font-bold">Khusus Perumahan Graha Merjosari Asri</span>
               </div>
               <div>

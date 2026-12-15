@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useOrderCart } from "./OrderCartContext";
 
 export default function FloatingWhatsApp({
   waNumber = "62895702831600",
@@ -8,6 +9,7 @@ export default function FloatingWhatsApp({
   waNumber?: string;
 }) {
   const [visible, setVisible] = useState(false);
+  const { totalItems, orderSectionVisible } = useOrderCart();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -22,16 +24,21 @@ export default function FloatingWhatsApp({
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const stickyBarActive = totalItems > 0 && !orderSectionVisible;
+  const shouldShow = visible && !stickyBarActive;
+
   return (
     <div
-      className={`fixed bottom-20 sm:bottom-6 right-5 z-30 flex items-center gap-3 transition-all duration-300 ${
-        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
+      className={`fixed bottom-6 right-5 z-30 flex items-center gap-3 transition-all duration-300 ${
+        shouldShow
+          ? "opacity-100 translate-y-0"
+          : "opacity-0 translate-y-4 pointer-events-none"
       }`}
     >
       {/* Tooltip Pill */}
       <div className="hidden sm:flex items-center gap-2 bg-white text-slate-800 text-xs font-bold px-3.5 py-2 rounded-full shadow-lg border border-sky-100">
         <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-        <span>Kirim Galon Cepat? Chat Kami</span>
+        <span>Butuh Bantuan? Chat Kami</span>
       </div>
 
       {/* WhatsApp Button */}
