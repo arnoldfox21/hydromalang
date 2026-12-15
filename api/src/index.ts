@@ -2,6 +2,10 @@ import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import {
+  chatWithHydroAssistant,
+  type AssistantHistoryTurn,
+} from "./assistant.js";
+import {
   issueAdminToken,
   requireAdmin,
   verifyAdminCredentials,
@@ -60,18 +64,41 @@ const loginAttempts = new Map<string, { count: number; resetAt: number }>();
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_MAX_ATTEMPTS = 10;
 
-function checkLoginRateLimit(ip: string): boolean {
+// In-memory rate limiter for /api/assistant/chat (max 20 requests / 5 min per IP)
+const assistantAttempts = new Map<string, { count: number; resetAt: number }>();
+const ASSISTANT_WINDOW_MS = 5 * 60 * 1000;
+const ASSISTANT_MAX_ATTEMPTS = 20;
+
+function checkRateLimit(
+  store: Map<string, { count: number; resetAt: number }>,
+  ip: string,
+  windowMs: number,
+  maxAttempts: number
+): boolean {
   const now = Date.now();
-  const entry = loginAttempts.get(ip);
+  const entry = store.get(ip);
   if (!entry || now > entry.resetAt) {
-    loginAttempts.set(ip, { count: 1, resetAt: now + LOGIN_WINDOW_MS });
+    store.set(ip, { count: 1, resetAt: now + windowMs });
     return true;
   }
-  if (entry.count >= LOGIN_MAX_ATTEMPTS) {
+  if (entry.count >= maxAttempts) {
     return false;
   }
   entry.count += 1;
   return true;
+}
+
+function checkLoginRateLimit(ip: string): boolean {
+  return checkRateLimit(loginAttempts, ip, LOGIN_WINDOW_MS, LOGIN_MAX_ATTEMPTS);
+}
+
+function checkAssistantRateLimit(ip: string): boolean {
+  return checkRateLimit(
+    assistantAttempts,
+    ip,
+    ASSISTANT_WINDOW_MS,
+    ASSISTANT_MAX_ATTEMPTS
+  );
 }
 
 app.use(
@@ -148,6 +175,66 @@ app.get("/health", (c) => {
 app.get("/api/site-data", (c) => {
   c.header("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
   return c.json(getSiteData());
+});
+
+// Public Hydro Malang AI Assistant
+app.post("/api/assistant/chat", async (c) => {
+  const ip =
+    c.req.header("cf-connecting-ip") ||
+    c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ||
+    "unknown";
+
+  if (!checkAssistantRateLimit(ip)) {
+    return c.json(
+      { message: "Terlalu banyak pertanyaan. Silakan tunggu beberapa menit." },
+      429
+    );
+  }
+
+  const body = (await c.req.json().catch(() => null)) as {
+    question?: unknown;
+    pageContext?: unknown;
+    history?: unknown;
+  } | null;
+
+  const rawQuestion =
+    typeof body?.question === "string" ? body.question.trim() : "";
+  if (!rawQuestion || rawQuestion.length > 400) {
+    return c.json(
+      { message: "Pertanyaan wajib diisi (maksimal 400 karakter)." },
+      400
+    );
+  }
+
+  const pageContext =
+    typeof body?.pageContext === "string"
+      ? body.pageContext.trim().slice(0, 60)
+      : undefined;
+
+  const history: AssistantHistoryTurn[] = Array.isArray(body?.history)
+    ? body.history
+        .slice(-4)
+        .filter(
+          (item): item is { role: "user" | "assistant"; content: string } =>
+            Boolean(item) &&
+            typeof item === "object" &&
+            ((item as { role?: unknown }).role === "user" ||
+              (item as { role?: unknown }).role === "assistant") &&
+            typeof (item as { content?: unknown }).content === "string"
+        )
+        .map((item) => ({
+          role: item.role,
+          content: item.content.trim().slice(0, 500),
+        }))
+        .filter((item) => item.content.length > 0)
+    : [];
+
+  const result = await chatWithHydroAssistant(
+    { question: rawQuestion, pageContext, history },
+    getSiteData()
+  );
+
+  return c.json(result, 200);
 });
 
 // Serve uploaded images from Docker volume

@@ -28,9 +28,16 @@ services:
       ADMIN_EMAIL: "${ADMIN_EMAIL:-admin@hydromalang.com}"
       ADMIN_PASSWORD: "${ADMIN_PASSWORD:-hydromalang123}"
       JWT_SECRET: "${JWT_SECRET:-change-this-to-a-long-random-secret}"
+      MIKARA_BASE_URL: "${MIKARA_BASE_URL:-http://mikara-ai:4000/v1}"
+      MIKARA_API_KEY: "${MIKARA_API_KEY:-}"
+      MIKARA_MODEL_FAST: "${MIKARA_MODEL_FAST:-fast-chat}"
+      MIKARA_TIMEOUT_MS: "${MIKARA_TIMEOUT_MS:-12000}"
     volumes:
       - ./data/db:/app/data
       - ./data/uploads:/app/uploads
+    networks:
+      - default
+      - mikara-net
     healthcheck:
       test:
         [
@@ -52,3 +59,7 @@ services:
   #   command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
   #   depends_on:
   #     - api
+
+networks:
+  mikara-net:
+    external: true
