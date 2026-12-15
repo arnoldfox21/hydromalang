@@ -27,6 +27,40 @@ export interface AssistantChatResponse {
   };
 }
 
+interface AssistantCacheEntry {
+  response: AssistantChatResponse;
+  expiresAt: number;
+}
+
+const ASSISTANT_CACHE_TTL_MS = 30 * 60 * 1000;
+const ASSISTANT_CACHE_MAX_ENTRIES = 200;
+const assistantResponseCache = new Map<string, AssistantCacheEntry>();
+
+export function clearAssistantCache(): void {
+  assistantResponseCache.clear();
+}
+
+function getCachedAssistant(key: string): AssistantChatResponse | null {
+  const entry = assistantResponseCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    assistantResponseCache.delete(key);
+    return null;
+  }
+  return entry.response;
+}
+
+function setCachedAssistant(key: string, response: AssistantChatResponse): void {
+  if (assistantResponseCache.size >= ASSISTANT_CACHE_MAX_ENTRIES) {
+    const oldestKey = assistantResponseCache.keys().next().value;
+    if (oldestKey) assistantResponseCache.delete(oldestKey);
+  }
+  assistantResponseCache.set(key, {
+    response,
+    expiresAt: Date.now() + ASSISTANT_CACHE_TTL_MS,
+  });
+}
+
 const IDENTITY_OR_GREETING_RE =
   /^(hi|hello|hey|halo|hai|pagi|siang|sore|malam|who are you|what are you|what is your name|siapa kamu|kamu siapa|kenalan|bantuan|help)$/;
 
@@ -167,6 +201,18 @@ export async function chatWithHydroAssistant(
       ? "general"
       : pageContext;
 
+  const historyKey = historyMessages
+    .map((h) => `${h.role}:${normalizeHydroText(h.content)}`)
+    .join("|");
+  const cacheKey = `${effectivePageContext}|${normalizedQuestion}|${historyKey}`;
+  const cached = getCachedAssistant(cacheKey);
+  if (cached) {
+    return {
+      ...cached,
+      meta: { ...cached.meta, cacheHit: true },
+    };
+  }
+
   const relevantDocs = retrieveHydroDocs(
     normalizedQuestion,
     effectivePageContext,
@@ -277,7 +323,7 @@ export async function chatWithHydroAssistant(
       response.headers.get("x-litellm-cache-hit")?.toLowerCase() === "true" ||
       Boolean(response.headers.get("x-litellm-cache-key")?.trim());
 
-    return {
+    const result: AssistantChatResponse = {
       answer,
       suggestedLinks: safeLinks,
       meta: {
@@ -285,6 +331,8 @@ export async function chatWithHydroAssistant(
         cacheHit,
       },
     };
+    setCachedAssistant(cacheKey, result);
+    return result;
   } catch (err) {
     console.warn(
       `[assistant] upstream fallback: ${err instanceof Error ? err.message : String(err)}`

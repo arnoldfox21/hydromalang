@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import {
   chatWithHydroAssistant,
+  clearAssistantCache,
   type AssistantHistoryTurn,
 } from "./assistant.js";
 import { chatWithBotDemo, type BotDemoScenario } from "./bot-demo.js";
@@ -348,6 +349,16 @@ app.post("/api/auth/logout", (c) => {
 
 // Protected Admin Routes
 app.use("/api/admin/*", requireAdmin);
+app.use("/api/admin/*", async (c, next) => {
+  await next();
+  if (
+    ["POST", "PUT", "DELETE"].includes(c.req.method) &&
+    !c.req.path.startsWith("/api/admin/upload") &&
+    c.res.status < 400
+  ) {
+    clearAssistantCache();
+  }
+});
 
 app.get("/api/admin/site-data", (c) => {
   return c.json({ ...getSiteData(), isSeeded: true });

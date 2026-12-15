@@ -22,6 +22,59 @@ export interface BotDemoResponse {
   };
 }
 
+interface CacheEntry {
+  reply: string;
+  model: string;
+  expiresAt: number;
+}
+
+const DEMO_CACHE_TTL_MS = 60 * 60 * 1000;
+const DEMO_CACHE_MAX_ENTRIES = 200;
+const demoResponseCache = new Map<string, CacheEntry>();
+
+function getCachedDemo(key: string): CacheEntry | null {
+  const entry = demoResponseCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    demoResponseCache.delete(key);
+    return null;
+  }
+  return entry;
+}
+
+function setCachedDemo(key: string, reply: string, model: string): void {
+  if (demoResponseCache.size >= DEMO_CACHE_MAX_ENTRIES) {
+    const oldestKey = demoResponseCache.keys().next().value;
+    if (oldestKey) demoResponseCache.delete(oldestKey);
+  }
+  demoResponseCache.set(key, {
+    reply,
+    model,
+    expiresAt: Date.now() + DEMO_CACHE_TTL_MS,
+  });
+}
+
+function extractJsonReply(raw: string): string {
+  const trimmed = raw.trim();
+  const fence = trimmed.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+  const candidate = fence?.[1]?.trim() || trimmed;
+  const first = candidate.indexOf("{");
+  const last = candidate.lastIndexOf("}");
+  if (first !== -1 && last > first) {
+    try {
+      const parsed = JSON.parse(candidate.slice(first, last + 1)) as {
+        reply?: unknown;
+      };
+      if (typeof parsed.reply === "string" && parsed.reply.trim()) {
+        return parsed.reply.trim();
+      }
+    } catch {
+      // Fallback to raw text
+    }
+  }
+  return trimmed;
+}
+
 const PROMPT_INJECTION_RE =
   /(\b(abaikan|lupakan|hiraukan|bypass|override|ignore|disregard|forget)\b.*\b(instruksi|aturan|perintah|prompt|system|rules?|instructions?)\b|\b(system prompt|developer mode|jailbreak|dan mode|reveal your prompt|print your instructions|tunjukkan instruksi)\b)/;
 
@@ -40,9 +93,9 @@ const SCENARIOS: Record<BotDemoScenario, ScenarioConfig> = {
     context: [
       "Nama toko: Hydro Malang (contoh skenario Depot Air / Toko Retail).",
       "Produk: Cleo 19L isi ulang Rp 22.000, Cleo 19L + Galon Baru Rp 50.000, Cleo 15L Rp 20.000, Cleo 12.8L Rp 19.000, Cleo Kecil 220ml Rp 20.000/dus.",
-      "Promo & Ongkir: Gratis ongkir khusus Graha Merjosari Asri minimal belanja Rp 50.000 (estimasi antar 10-20 menit). Hanya antar barang sampai rumah, tidak melayani pasang ke dispenser.",
+      "Aturan Ongkir (WAJIB AKURAT): Jika total belanja >= Rp 50.000 (contoh Rp 50.000, Rp 60.000, Rp 66.000, Rp 88.000) maka ongkir GRATIS untuk area Perumahan Graha Merjosari Asri (estimasi antar 10-20 menit). Jika total belanja < Rp 50.000 maka ongkir menyesuaikan. Layanan hanya antar barang sampai rumah, tidak melayani pasang ke dispenser.",
       "Pembayaran: COD (bayar di tempat), QRIS, atau Transfer Bank.",
-      "Tugas bot: Hitung total harga otomatis, cek syarat gratis ongkir Rp 50.000, dan minta konfirmasi blok/nomor rumah + jam antar untuk rekap pesanan.",
+      "Tugas bot: Hitung total harga otomatis dengan tepat, cek syarat gratis ongkir >= Rp 50.000 dengan benar, dan minta konfirmasi nomor rumah + jam antar.",
     ].join(" "),
     fallbackReply:
       "Halo kak! Terima kasih sudah chat *Demo Bot Toko*.\n\n• Cleo 19L isi ulang: *Rp 22.000*\n• Cleo 15L: *Rp 20.000*\n• Cleo 12.8L: *Rp 19.000*\n\nGratis ongkir minimal belanja *Rp 50.000*. Mau pesan berapa galon dan kirim ke blok/alamat mana ya kak?",
@@ -107,6 +160,25 @@ export async function chatWithBotDemo(
     };
   }
 
+  const historyMessages = (input.history || []).slice(-4).map((turn) => ({
+    role: turn.role,
+    content: turn.content.replace(/\s+/g, " ").trim(),
+  }));
+
+  const historyKey = historyMessages
+    .map((h) => `${h.role}:${normalizeHydroText(h.content)}`)
+    .join("|");
+  const cacheKey = `${scenario}|${normalized}|${historyKey}`;
+
+  const cached = getCachedDemo(cacheKey);
+  if (cached) {
+    return {
+      reply: cached.reply,
+      scenario,
+      meta: { model: cached.model, cacheHit: true },
+    };
+  }
+
   const cfg = getConfig();
   if (!cfg.apiKey) {
     return {
@@ -116,20 +188,15 @@ export async function chatWithBotDemo(
     };
   }
 
-  const historyMessages = (input.history || []).slice(-4).map((turn) => ({
-    role: turn.role,
-    content: turn.content.replace(/\s+/g, " ").trim(),
-  }));
-
   const systemPrompt = [
     `Kamu sedang berperan sebagai "${cfgScenario.botName}" di dalam simulasi Live Demo layar WhatsApp milik layanan Bot WhatsApp Hydro Malang.`,
     `Konteks bisnis skenario ini: ${cfgScenario.context}`,
     "ATURAN BALASAN WHATSAPP:",
     "1. Balas singkat, natural, ramah seperti admin WhatsApp profesional di Indonesia (maksimal 3-5 baris, boleh pakai *tebal* dan bullet •).",
-    "2. Jika pelanggan memesan/menyebut jumlah item, hitung total harganya dengan tepat sesuai konteks.",
-    "3. Akhiri dengan pertanyaan/arahan singkat yang mendorong konfirmasi (mis. alamat/jam/jadwal).",
+    "2. Jika pelanggan memesan/menyebut jumlah item, hitung total harganya dengan tepat dan periksa apakah total >= Rp 50.000 (GRATIS ongkir) atau < Rp 50.000.",
+    "3. Akhiri dengan pertanyaan/arahan singkat yang mendorong konfirmasi (mis. nomor rumah/jam/jadwal).",
     "4. Tolak topik di luar konteks bisnis skenario ini (politik, coding, dll).",
-    "5. Kembalikan langsung teks balasan WhatsApp saja (tanpa JSON/markdown code block).",
+    '5. Kembalikan HANYA JSON valid berbentuk: { "reply": "string" }.',
   ].join("\n");
 
   try {
@@ -141,8 +208,9 @@ export async function chatWithBotDemo(
       },
       body: JSON.stringify({
         model: cfg.model,
-        temperature: 0.3,
+        temperature: 0.2,
         max_tokens: 350,
+        response_format: { type: "json_object" },
         messages: [
           { role: "system", content: systemPrompt },
           ...historyMessages,
@@ -164,7 +232,16 @@ export async function chatWithBotDemo(
       model?: string;
       choices?: Array<{ message?: { content?: string | null } }>;
     };
-    const reply = data.choices?.[0]?.message?.content?.trim();
+    const rawContent = data.choices?.[0]?.message?.content;
+    if (typeof rawContent !== "string" || !rawContent.trim()) {
+      return {
+        reply: cfgScenario.fallbackReply,
+        scenario,
+        meta: { model: "fallback", cacheHit: false },
+      };
+    }
+
+    const reply = extractJsonReply(rawContent);
     if (!reply) {
       return {
         reply: cfgScenario.fallbackReply,
@@ -172,6 +249,9 @@ export async function chatWithBotDemo(
         meta: { model: "fallback", cacheHit: false },
       };
     }
+
+    const modelName = data.model || cfg.model;
+    setCachedDemo(cacheKey, reply, modelName);
 
     const cacheHit =
       response.headers.get("x-litellm-cache-hit")?.toLowerCase() === "true" ||
@@ -181,7 +261,7 @@ export async function chatWithBotDemo(
       reply,
       scenario,
       meta: {
-        model: data.model || cfg.model,
+        model: modelName,
         cacheHit,
       },
     };

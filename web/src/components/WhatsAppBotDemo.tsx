@@ -2,21 +2,24 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { API_URL } from "@/lib/api";
 
 type ScenarioId = "toko" | "cs" | "kost";
+type DemoPhase = "playing" | "interactive";
 
 interface WaMessage {
   id: string;
   sender: "user" | "bot";
   text: string;
   time: string;
+  isLive?: boolean;
 }
 
 interface ScenarioMeta {
   id: ScenarioId;
   tabLabel: string;
   botName: string;
+  incomingNumber: string;
   subtitle: string;
   quickPrompts: readonly string[];
-  scriptedMessages: readonly Omit<WaMessage, "id">[];
+  scriptedMessages: readonly Omit<WaMessage, "id" | "isLive">[];
 }
 
 const SCENARIOS: Record<ScenarioId, ScenarioMeta> = {
@@ -24,6 +27,7 @@ const SCENARIOS: Record<ScenarioId, ScenarioMeta> = {
     id: "toko",
     tabLabel: "Depot Air / Toko",
     botName: "Bot Depot Hydro Malang",
+    incomingNumber: "+62 812-3456-7890",
     subtitle: "Balas otomatis stok, total & ongkir",
     quickPrompts: [
       "Pesan 3 galon Cleo 19L ke Blok C2",
@@ -57,6 +61,7 @@ const SCENARIOS: Record<ScenarioId, ScenarioMeta> = {
     id: "cs",
     tabLabel: "CS 24 Jam / Jasa",
     botName: "Bot CS Klinik Sehat",
+    incomingNumber: "+62 857-9012-4411",
     subtitle: "Jawab FAQ & jadwal kunjungan 24/7",
     quickPrompts: [
       "Besok buka jam berapa?",
@@ -90,6 +95,7 @@ const SCENARIOS: Record<ScenarioId, ScenarioMeta> = {
     id: "kost",
     tabLabel: "Kost / Booking",
     botName: "Bot Kost Merjosari",
+    incomingNumber: "+62 813-7788-2210",
     subtitle: "Cek kamar kosong & jadwal survei",
     quickPrompts: [
       "Kamar AC masih ada yang kosong?",
@@ -152,37 +158,41 @@ function renderFormattedText(text: string) {
 
 export default function WhatsAppBotDemo() {
   const [scenario, setScenario] = useState<ScenarioId>("toko");
+  const [demoPhase, setDemoPhase] = useState<DemoPhase>("playing");
   const [messages, setMessages] = useState<WaMessage[]>([]);
   const [isTyping, setIsTyping] = useState(false);
   const [isLiveSending, setIsLiveSending] = useState(false);
   const [input, setInput] = useState("");
   const [replaySeed, setReplaySeed] = useState(0);
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const counterRef = useRef(0);
 
   const activeScenario = SCENARIOS[scenario];
 
   useEffect(() => {
     let cancelled = false;
-    const timers: ReturnType<typeof setTimeout>[] = [];
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current = [];
 
+    setDemoPhase("playing");
     setMessages([]);
     setIsTyping(false);
 
     const script = SCENARIOS[scenario].scriptedMessages;
-    let delay = 250;
+    let delay = 350;
 
     script.forEach((step, index) => {
       if (step.sender === "bot") {
-        timers.push(
+        timersRef.current.push(
           setTimeout(() => {
             if (!cancelled) setIsTyping(true);
           }, delay)
         );
-        delay += 750;
+        delay += 800;
       }
 
-      timers.push(
+      timersRef.current.push(
         setTimeout(() => {
           if (cancelled) return;
           setIsTyping(false);
@@ -192,17 +202,28 @@ export default function WhatsAppBotDemo() {
             {
               id: `demo-${scenario}-${replaySeed}-${index}-${counterRef.current}`,
               ...step,
+              isLive: false,
             },
           ]);
         }, delay)
       );
 
-      delay += step.sender === "user" ? 450 : 900;
+      delay += step.sender === "user" ? 500 : 950;
     });
+
+    timersRef.current.push(
+      setTimeout(() => {
+        if (!cancelled) {
+          setIsTyping(false);
+          setDemoPhase("interactive");
+        }
+      }, delay + 250)
+    );
 
     return () => {
       cancelled = true;
-      timers.forEach(clearTimeout);
+      timersRef.current.forEach(clearTimeout);
+      timersRef.current = [];
     };
   }, [scenario, replaySeed]);
 
@@ -210,7 +231,24 @@ export default function WhatsAppBotDemo() {
     if (chatScrollRef.current) {
       chatScrollRef.current.scrollTop = chatScrollRef.current.scrollHeight;
     }
-  }, [messages, isTyping]);
+  }, [messages, isTyping, demoPhase]);
+
+  const handleSkipDemo = () => {
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current = [];
+    setIsTyping(false);
+    setMessages(
+      activeScenario.scriptedMessages.map((step, index) => {
+        counterRef.current += 1;
+        return {
+          id: `demo-${scenario}-skip-${index}-${counterRef.current}`,
+          ...step,
+          isLive: false,
+        };
+      })
+    );
+    setDemoPhase("interactive");
+  };
 
   const sendLiveMessage = async (rawText: string) => {
     const text = rawText.trim();
@@ -222,14 +260,18 @@ export default function WhatsAppBotDemo() {
       sender: "user",
       text,
       time: getNowTime(),
+      isLive: true,
     };
 
-    const history = messages.slice(-4).map((m) => ({
-      role: (m.sender === "user" ? "user" : "assistant") as
-        | "user"
-        | "assistant",
-      content: m.text.slice(0, 380),
-    }));
+    const history = messages
+      .filter((m) => m.isLive)
+      .slice(-4)
+      .map((m) => ({
+        role: (m.sender === "user" ? "user" : "assistant") as
+          | "user"
+          | "assistant",
+        content: m.text.slice(0, 380),
+      }));
 
     setMessages((prev) => [...prev, userMsg]);
     setInput("");
@@ -265,6 +307,7 @@ export default function WhatsAppBotDemo() {
           sender: "bot",
           text: replyText,
           time: getNowTime(),
+          isLive: true,
         },
       ]);
     } catch {
@@ -276,6 +319,7 @@ export default function WhatsAppBotDemo() {
           sender: "bot",
           text: "Koneksi demo terputus sementara. Silakan coba lagi ya kak.",
           time: getNowTime(),
+          isLive: true,
         },
       ]);
     } finally {
@@ -356,8 +400,8 @@ export default function WhatsAppBotDemo() {
           }}
         >
           <div className="flex justify-center">
-            <span className="px-2.5 py-1 rounded-lg bg-white/85 text-slate-600 text-[10px] font-medium shadow-2xs">
-              Simulasi WhatsApp • {activeScenario.subtitle}
+            <span className="px-2.5 py-1 rounded-lg bg-white/90 text-slate-700 text-[10px] font-semibold shadow-2xs text-center">
+              Chat masuk dari nomor baru ({activeScenario.incomingNumber}) • Auto-Reply AI Aktif
             </span>
           </div>
 
@@ -395,58 +439,85 @@ export default function WhatsAppBotDemo() {
               </div>
             </div>
           )}
+
+          {demoPhase === "interactive" && (
+            <div className="flex justify-center pt-1">
+              <span className="px-3 py-1 rounded-full bg-emerald-600/15 border border-emerald-600/30 text-emerald-900 text-[10px] font-bold">
+                Simulasi selesai — sekarang giliran Anda coba chat ke Bot WA
+              </span>
+            </div>
+          )}
         </div>
 
-        {/* Quick Prompts Strip */}
-        <div className="bg-[#F0F2F5] border-t border-slate-200 px-2.5 py-2 flex gap-1.5 overflow-x-auto">
-          {activeScenario.quickPrompts.map((prompt) => (
+        {/* Bottom Area: Autonomous Status while playing, Interactive Input after */}
+        {demoPhase === "playing" ? (
+          <div className="bg-[#F0F2F5] border-t border-slate-200 px-3.5 py-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs text-slate-600 font-medium">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+              <span>Simulasi auto-reply berjalan otomatis...</span>
+            </div>
             <button
-              key={prompt}
               type="button"
-              disabled={isLiveSending}
-              onClick={() => void sendLiveMessage(prompt)}
-              className="shrink-0 rounded-full bg-white border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:border-emerald-500 hover:text-emerald-700 disabled:opacity-50"
+              onClick={handleSkipDemo}
+              className="shrink-0 px-3 py-1.5 rounded-full bg-white border border-slate-300 hover:border-emerald-500 text-slate-700 hover:text-emerald-700 text-[11px] font-bold transition-colors"
             >
-              {prompt}
+              Lewati &amp; Coba
             </button>
-          ))}
-        </div>
+          </div>
+        ) : (
+          <>
+            {/* Quick Prompts Strip */}
+            <div className="bg-[#F0F2F5] border-t border-slate-200 px-2.5 py-2 flex gap-1.5 overflow-x-auto">
+              {activeScenario.quickPrompts.map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  disabled={isLiveSending}
+                  onClick={() => void sendLiveMessage(prompt)}
+                  className="shrink-0 rounded-full bg-white border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:border-emerald-500 hover:text-emerald-700 disabled:opacity-50"
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
 
-        {/* Interactive WhatsApp Input */}
-        <form
-          onSubmit={handleSubmit}
-          className="bg-[#F0F2F5] px-2.5 pb-2.5 pt-1 flex items-center gap-2"
-        >
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Ketik pesan tes ke bot WA..."
-            aria-label="Ketik pesan simulasi ke Bot WhatsApp"
-            maxLength={300}
-            className="h-10 flex-1 rounded-full bg-white border border-slate-200 px-4 text-base sm:text-xs text-slate-900 outline-none focus:border-emerald-500"
-          />
-          <button
-            type="submit"
-            disabled={isLiveSending || !input.trim()}
-            aria-label="Kirim pesan tes"
-            className="h-10 w-10 rounded-full bg-[#075E54] hover:bg-[#064e46] text-white flex items-center justify-center shrink-0 disabled:opacity-50 transition-colors"
-          >
-            <svg
-              className="w-4 h-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
+            {/* Interactive WhatsApp Input */}
+            <form
+              onSubmit={handleSubmit}
+              className="bg-[#F0F2F5] px-2.5 pb-2.5 pt-1 flex items-center gap-2"
             >
-              <path d="m22 2-7 20-4-9-9-4Z" />
-              <path d="M22 2 11 13" />
-            </svg>
-          </button>
-        </form>
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Ketik pesan tes ke bot WA..."
+                aria-label="Ketik pesan simulasi ke Bot WhatsApp"
+                maxLength={300}
+                className="h-10 flex-1 rounded-full bg-white border border-slate-200 px-4 text-base sm:text-xs text-slate-900 outline-none focus:border-emerald-500"
+              />
+              <button
+                type="submit"
+                disabled={isLiveSending || !input.trim()}
+                aria-label="Kirim pesan tes"
+                className="h-10 w-10 rounded-full bg-[#075E54] hover:bg-[#064e46] text-white flex items-center justify-center shrink-0 disabled:opacity-50 transition-colors"
+              >
+                <svg
+                  className="w-4 h-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m22 2-7 20-4-9-9-4Z" />
+                  <path d="M22 2 11 13" />
+                </svg>
+              </button>
+            </form>
+          </>
+        )}
       </div>
     </div>
   );
