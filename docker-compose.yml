@@ -1,0 +1,42 @@
+services:
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: hydromalang-api
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${API_PORT:-3010}:3001"
+    environment:
+      PORT: "3001"
+      DB_PATH: "/app/data/hydromalang.db"
+      UPLOAD_DIR: "/app/uploads"
+      PUBLIC_API_URL: "${PUBLIC_API_URL:-http://localhost:3010}"
+      CORS_ORIGIN: "${CORS_ORIGIN:-*}"
+      ADMIN_EMAIL: "${ADMIN_EMAIL:-admin@hydromalang.com}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-hydromalang123}"
+      JWT_SECRET: "${JWT_SECRET:-change-this-to-a-long-random-secret}"
+    volumes:
+      - ./data/db:/app/data
+      - ./data/uploads:/app/uploads
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # Optional: Uncomment to expose API via Cloudflare Tunnel (no open ports needed)
+  # cloudflared:
+  #   image: cloudflare/cloudflared:latest
+  #   container_name: hydromalang-tunnel
+  #   restart: unless-stopped
+  #   command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+  #   depends_on:
+  #     - api

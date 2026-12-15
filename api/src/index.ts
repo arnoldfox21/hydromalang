@@ -1,0 +1,439 @@
+import { serve } from "@hono/node-server";
+import { Hono } from "hono";
+import { cors } from "hono/cors";
+import {
+  issueAdminToken,
+  requireAdmin,
+  verifyAdminCredentials,
+} from "./auth.js";
+import {
+  countProductsByImage,
+  createBrand,
+  createCoverage,
+  createFaq,
+  createProduct,
+  deleteBrand,
+  deleteCoverage,
+  deleteFaq,
+  deleteProduct,
+  getProductById,
+  getProducts,
+  getSiteData,
+  seedDefaultData,
+  updateBrand,
+  updateCoverage,
+  updateFaq,
+  updateProduct,
+  upsertSettings,
+} from "./db.js";
+import {
+  ALLOWED_IMAGE_TYPES,
+  deleteUploadedFileByUrl,
+  MAX_IMAGE_SIZE_BYTES,
+  readUploadedFile,
+  saveUploadedFile,
+} from "./uploads.js";
+
+type AppEnv = {
+  Variables: {
+    adminEmail: string;
+  };
+};
+
+const app = new Hono<AppEnv>();
+
+const rawCorsOrigins = (process.env.CORS_ORIGIN || "*")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+app.use(
+  "*",
+  cors({
+    origin: (origin) => {
+      if (rawCorsOrigins.includes("*")) return origin || "*";
+      if (!origin) return rawCorsOrigins[0] || "*";
+      return rawCorsOrigins.includes(origin) ? origin : "";
+    },
+    allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowHeaders: ["Content-Type", "Authorization"],
+    maxAge: 86400,
+  })
+);
+
+function buildProductPayload(body: Record<string, unknown>, image: string) {
+  const rawOriginal = body.original_price;
+  const parsedOriginal =
+    rawOriginal !== null && rawOriginal !== undefined && rawOriginal !== ""
+      ? Math.round(Number(rawOriginal))
+      : null;
+  const original_price =
+    parsedOriginal !== null && Number.isFinite(parsedOriginal) && parsedOriginal > 0
+      ? parsedOriginal
+      : null;
+
+  const promo_type =
+    body.promo_type === "discount_amount" ? "discount_amount" : "free_item";
+  const promo_buy_qty = Math.max(0, Math.round(Number(body.promo_buy_qty) || 0));
+  const promo_free_qty =
+    promo_buy_qty > 0 && promo_type === "free_item"
+      ? Math.max(0, Math.round(Number(body.promo_free_qty) || 0))
+      : 0;
+  const promo_discount_amount =
+    promo_buy_qty > 0 && promo_type === "discount_amount"
+      ? Math.max(0, Math.round(Number(body.promo_discount_amount) || 0))
+      : 0;
+
+  return {
+    name: String(body.name || "").trim(),
+    brand: String(body.brand || "Cleo").trim(),
+    price: Math.max(0, Math.round(Number(body.price) || 0)),
+    original_price,
+    promo_type: promo_type as "free_item" | "discount_amount",
+    promo_buy_qty,
+    promo_free_qty,
+    promo_discount_amount,
+    unit: String(body.unit || "/ galon").trim(),
+    badge: String(body.badge || "").trim(),
+    description: String(body.description || "").trim(),
+    image,
+    popular: Boolean(body.popular),
+    in_stock: body.in_stock !== false,
+    features: Array.isArray(body.features) ? body.features.map(String) : [],
+    wa_text: String(body.wa_text || "").trim(),
+    sort_order: Number(body.sort_order) || 0,
+  };
+}
+
+function cleanupImageIfUnused(imageUrl: string | null | undefined, excludeId?: string) {
+  if (!imageUrl) return;
+  if (countProductsByImage(imageUrl, excludeId) === 0) {
+    deleteUploadedFileByUrl(imageUrl);
+  }
+}
+
+// Health check
+app.get("/health", (c) => {
+  return c.json({ ok: true, status: "healthy" });
+});
+
+// Public Storefront Data
+app.get("/api/site-data", (c) => {
+  c.header("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
+  return c.json(getSiteData());
+});
+
+// Serve uploaded images from Docker volume
+app.get("/uploads/:filename", (c) => {
+  const filename = c.req.param("filename");
+  const file = readUploadedFile(filename);
+  if (!file) {
+    return c.json({ error: "File not found" }, 404);
+  }
+  return new Response(new Uint8Array(file.buffer), {
+    status: 200,
+    headers: {
+      "Content-Type": file.contentType,
+      "Cache-Control": "public, max-age=31536000, immutable",
+    },
+  });
+});
+
+// Auth Routes
+app.post("/api/auth/login", async (c) => {
+  const body = await c.req.json().catch(() => ({}));
+  const email = String(body.email || "");
+  const password = String(body.password || "");
+
+  if (!verifyAdminCredentials(email, password)) {
+    return c.json({ error: "Email atau password salah." }, 401);
+  }
+
+  const token = await issueAdminToken(email);
+  return c.json({
+    token,
+    user: { email: email.trim().toLowerCase() },
+  });
+});
+
+app.get("/api/auth/me", requireAdmin, (c) => {
+  return c.json({ user: { email: c.get("adminEmail") } });
+});
+
+app.post("/api/auth/logout", (c) => {
+  return c.json({ ok: true });
+});
+
+// Protected Admin Routes
+app.use("/api/admin/*", requireAdmin);
+
+app.get("/api/admin/site-data", (c) => {
+  return c.json({ ...getSiteData(), isSeeded: true });
+});
+
+// Products CRUD
+app.get("/api/admin/products", (c) => {
+  return c.json({ products: getProducts() });
+});
+
+app.post("/api/admin/products", async (c) => {
+  const body = await c.req.json();
+  const id =
+    String(body.id || "").trim() ||
+    `${String(body.name || "produk")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")}-${Date.now().toString(36)}`;
+
+  const image = String(
+    body.image || "/images/products/cleo-galon-19L.png"
+  ).trim();
+
+  const product = createProduct({
+    id,
+    ...buildProductPayload(body, image),
+  });
+  return c.json({ product });
+});
+
+app.put("/api/admin/products", async (c) => {
+  const body = await c.req.json();
+  if (!body.id) {
+    return c.json({ error: "ID produk wajib diisi." }, 400);
+  }
+
+  const existing = getProductById(String(body.id));
+  const newImage = String(
+    body.image || "/images/products/cleo-galon-19L.png"
+  ).trim();
+
+  const product = updateProduct({
+    id: String(body.id),
+    ...buildProductPayload(body, newImage),
+  });
+  if (!product) {
+    return c.json({ error: "Produk tidak ditemukan." }, 404);
+  }
+
+  if (existing?.image && existing.image !== newImage) {
+    cleanupImageIfUnused(existing.image, product.id);
+  }
+
+  return c.json({ product });
+});
+
+app.delete("/api/admin/products", (c) => {
+  const id = c.req.query("id");
+  if (!id) {
+    return c.json({ error: "ID produk wajib diisi." }, 400);
+  }
+
+  const existing = getProductById(id);
+  const deleted = deleteProduct(id);
+  if (!deleted) {
+    return c.json({ error: "Produk tidak ditemukan." }, 404);
+  }
+
+  if (existing?.image) {
+    cleanupImageIfUnused(existing.image, id);
+  }
+
+  return c.json({ ok: true });
+});
+
+// Brands CRUD
+app.post("/api/admin/brands", async (c) => {
+  const body = await c.req.json();
+  const id =
+    String(body.id || "").trim() ||
+    String(body.name || "brand")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+
+  const brand = createBrand({
+    id,
+    name: String(body.name || "").trim(),
+    status: String(body.status || "Segera Hadir").trim(),
+    available: Boolean(body.available),
+    description: String(body.description || "").trim(),
+    sort_order: Number(body.sort_order) || 0,
+  });
+  return c.json({ brand });
+});
+
+app.put("/api/admin/brands", async (c) => {
+  const body = await c.req.json();
+  if (!body.id) {
+    return c.json({ error: "ID merek wajib diisi." }, 400);
+  }
+
+  const brand = updateBrand({
+    id: String(body.id),
+    name: String(body.name || "").trim(),
+    status: String(body.status || "Segera Hadir").trim(),
+    available: Boolean(body.available),
+    description: String(body.description || "").trim(),
+    sort_order: Number(body.sort_order) || 0,
+  });
+  if (!brand) {
+    return c.json({ error: "Merek tidak ditemukan." }, 404);
+  }
+  return c.json({ brand });
+});
+
+app.delete("/api/admin/brands", (c) => {
+  const id = c.req.query("id");
+  if (!id) {
+    return c.json({ error: "ID merek wajib diisi." }, 400);
+  }
+  if (!deleteBrand(id)) {
+    return c.json({ error: "Merek tidak ditemukan." }, 404);
+  }
+  return c.json({ ok: true });
+});
+
+// Settings
+app.put("/api/admin/settings", async (c) => {
+  const body = await c.req.json();
+  const settings = upsertSettings({
+    id: "default",
+    wa_number: String(body.wa_number || "62895702831600").trim(),
+    shopee_url: String(body.shopee_url || "https://shopee.co.id/hydromalang").trim(),
+    free_shipping_area: String(body.free_shipping_area || "").trim(),
+    delivery_estimate: String(body.delivery_estimate || "").trim(),
+    operational_hours: String(body.operational_hours || "").trim(),
+    promo_badge: String(body.promo_badge || "").trim(),
+  });
+  return c.json({ settings });
+});
+
+// Coverage Areas & FAQs
+app.post("/api/admin/content", async (c) => {
+  const body = await c.req.json();
+  const type = String(body.type || "faq");
+  const id = String(body.id || "").trim() || `${type}-${Date.now().toString(36)}`;
+
+  if (type === "coverage") {
+    const item = createCoverage({
+      id,
+      name: String(body.name || "").trim(),
+      note: String(body.note || "").trim(),
+      status: String(body.status || "Bisa via Shopee").trim(),
+      is_primary: Boolean(body.is_primary),
+      sub_areas: Array.isArray(body.sub_areas) ? body.sub_areas.map(String) : [],
+      estimate: String(body.estimate || "").trim(),
+      badge: String(body.badge || "").trim(),
+      sort_order: Number(body.sort_order) || 0,
+    });
+    return c.json({ item });
+  }
+
+  const item = createFaq({
+    id,
+    question: String(body.question || "").trim(),
+    answer: String(body.answer || "").trim(),
+    shopee_link: Boolean(body.shopee_link),
+    sort_order: Number(body.sort_order) || 0,
+  });
+  return c.json({ item });
+});
+
+app.put("/api/admin/content", async (c) => {
+  const body = await c.req.json();
+  if (!body.id) {
+    return c.json({ error: "ID wajib diisi." }, 400);
+  }
+
+  if (body.type === "coverage") {
+    const item = updateCoverage({
+      id: String(body.id),
+      name: String(body.name || "").trim(),
+      note: String(body.note || "").trim(),
+      status: String(body.status || "Bisa via Shopee").trim(),
+      is_primary: Boolean(body.is_primary),
+      sub_areas: Array.isArray(body.sub_areas) ? body.sub_areas.map(String) : [],
+      estimate: String(body.estimate || "").trim(),
+      badge: String(body.badge || "").trim(),
+      sort_order: Number(body.sort_order) || 0,
+    });
+    if (!item) return c.json({ error: "Wilayah tidak ditemukan." }, 404);
+    return c.json({ item });
+  }
+
+  const item = updateFaq({
+    id: String(body.id),
+    question: String(body.question || "").trim(),
+    answer: String(body.answer || "").trim(),
+    shopee_link: Boolean(body.shopee_link),
+    sort_order: Number(body.sort_order) || 0,
+  });
+  if (!item) return c.json({ error: "FAQ tidak ditemukan." }, 404);
+  return c.json({ item });
+});
+
+app.delete("/api/admin/content", (c) => {
+  const id = c.req.query("id");
+  const type = c.req.query("type");
+  if (!id || !type) {
+    return c.json({ error: "ID dan type wajib diisi." }, 400);
+  }
+  const ok = type === "coverage" ? deleteCoverage(id) : deleteFaq(id);
+  if (!ok) {
+    return c.json({ error: "Data tidak ditemukan." }, 404);
+  }
+  return c.json({ ok: true });
+});
+
+// Seed default data
+app.post("/api/admin/seed", (c) => {
+  seedDefaultData();
+  return c.json({ ok: true, data: getSiteData() });
+});
+
+// Upload to Docker volume
+app.post("/api/admin/upload", async (c) => {
+  try {
+    const formData = await c.req.formData();
+    const file = formData.get("file");
+
+    if (!file || !(file instanceof File)) {
+      return c.json({ error: "File gambar tidak ditemukan." }, 400);
+    }
+
+    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+      return c.json(
+        { error: "Format file harus JPG, PNG, WebP, GIF, atau SVG." },
+        { status: 400 }
+      );
+    }
+
+    if (file.size > MAX_IMAGE_SIZE_BYTES) {
+      return c.json({ error: "Ukuran gambar maksimal 5 MB." }, 400);
+    }
+
+    const requestOrigin = new URL(c.req.url).origin;
+    const publicBaseUrl = process.env.PUBLIC_API_URL || requestOrigin;
+    const saved = await saveUploadedFile(file, publicBaseUrl);
+
+    return c.json({ url: saved.url, path: `/uploads/${saved.filename}` });
+  } catch (err) {
+    console.error("[Upload] Failed:", err);
+    return c.json({ error: "Gagal mengunggah gambar." }, 500);
+  }
+});
+
+app.delete("/api/admin/upload", async (c) => {
+  try {
+    const body = await c.req.json();
+    deleteUploadedFileByUrl(String(body.url || ""));
+    return c.json({ ok: true });
+  } catch {
+    return c.json({ error: "Gagal menghapus file." }, 400);
+  }
+});
+
+const port = Number(process.env.PORT) || 3001;
+serve({ fetch: app.fetch, port }, (info) => {
+  console.log(`[Hydro Malang API] Listening on http://0.0.0.0:${info.port}`);
+});
