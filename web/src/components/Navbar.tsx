@@ -5,6 +5,7 @@ const SHOPEE_URL = "https://shopee.co.id/hydromalang";
 const navLinks = [
   { name: "Produk", href: "#produk" },
   { name: "Cara Pesan", href: "#wilayah" },
+  { name: "Artikel", href: "/artikel/" },
   { name: "FAQ", href: "#faq" },
 ];
 

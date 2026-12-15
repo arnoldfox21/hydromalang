@@ -5,4 +5,29 @@
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
+  <url>
+    <loc>https://hydromalang.com/artikel/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://hydromalang.com/artikel/perbedaan-air-demineral-dan-air-mineral-biasa/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://hydromalang.com/artikel/panduan-memilih-ukuran-galon-cleo-12-8l-15l-19l/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://hydromalang.com/artikel/cara-menyimpan-galon-air-minum-agar-tetap-higienis/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://hydromalang.com/artikel/kebutuhan-air-minum-harian-keluarga-di-malang/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>

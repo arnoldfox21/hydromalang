@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { fetchSiteData } from "@/lib/api";
 import { DEFAULT_SITE_DATA } from "@/lib/defaults";
 import type { SiteData } from "@/lib/types";
+import ArticlePreviewSection from "./ArticlePreviewSection";
 import CoverageArea from "./CoverageArea";
 import FAQSection from "./FAQSection";
 import FloatingWhatsApp from "./FloatingWhatsApp";
@@ -55,6 +56,8 @@ export default function StorefrontApp() {
             coverageAreas={coverageAreas}
             shopeeUrl={settings.shopee_url}
           />
+
+          <ArticlePreviewSection />
 
           <FAQSection faqs={faqs} shopeeUrl={settings.shopee_url} />
         </main>

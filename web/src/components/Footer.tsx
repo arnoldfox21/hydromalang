@@ -73,6 +73,11 @@ export default function Footer({
                 </a>
               </li>
               <li>
+                <a href="/artikel/" className="hover:text-cyan-400 transition-colors">
+                  Artikel &amp; Tips
+                </a>
+              </li>
+              <li>
                 <a href="#faq" className="hover:text-cyan-400 transition-colors">
                   FAQ
                 </a>

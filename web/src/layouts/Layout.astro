@@ -6,6 +6,8 @@ interface Props {
   description?: string;
   canonical?: string;
   noindex?: boolean;
+  ogImage?: string;
+  ogType?: string;
   jsonLd?: Record<string, unknown>;
 }
 
@@ -14,6 +16,8 @@ const {
   description = "Hydro Malang menyediakan air minum mineral Cleo resmi bersegel pabrik. Antar cepat ke rumah, gratis ongkir minimal pembelian Rp 50.000 khusus Perumahan Graha Merjosari Asri, Malang.",
   canonical = "https://hydromalang.com/",
   noindex = false,
+  ogImage = "https://hydromalang.com/logo.webp",
+  ogType = "website",
   jsonLd,
 } = Astro.props;
 ---
@@ -37,18 +41,18 @@ const {
       <link rel="canonical" href={canonical} />
     )}
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:locale" content="id_ID" />
     <meta property="og:site_name" content="Hydro Malang" />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content="https://hydromalang.com/logo.webp" />
+    <meta property="og:image" content={ogImage} />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content="https://hydromalang.com/logo.webp" />
+    <meta name="twitter:image" content={ogImage} />
 
     <link rel="icon" href="/images/favicon/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon/favicon-16x16.png" />
