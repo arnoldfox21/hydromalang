@@ -11,7 +11,7 @@ export const FREE_SHIPPING_MIN_ORDER = 50000;
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   id: "default",
-  wa_number: "62895702831600",
+  wa_number: "628133332112",
   shopee_url: "https://shopee.co.id/hydromalang",
   free_shipping_area: "Perumahan Graha Merjosari Asri",
   delivery_estimate: "10 - 20 Menit",

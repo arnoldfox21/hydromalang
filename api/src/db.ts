@@ -54,7 +54,7 @@ db.exec(`
 
   CREATE TABLE IF NOT EXISTS site_settings (
     id TEXT PRIMARY KEY DEFAULT 'default',
-    wa_number TEXT NOT NULL DEFAULT '62895702831600',
+    wa_number TEXT NOT NULL DEFAULT '628133332112',
     shopee_url TEXT NOT NULL DEFAULT 'https://shopee.co.id/hydromalang',
     free_shipping_area TEXT NOT NULL DEFAULT 'Perumahan Graha Merjosari Asri',
     delivery_estimate TEXT NOT NULL DEFAULT '10 - 20 Menit',

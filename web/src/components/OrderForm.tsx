@@ -17,7 +17,7 @@ const DELIVERY_SLOTS = [
 
 export default function OrderForm({
   products = DEFAULT_PRODUCTS,
-  waNumber = "62895702831600",
+  waNumber = "628133332112",
   shopeeUrl = "https://shopee.co.id/hydromalang",
   deliveryEstimate = "10–20 Menit",
   operationalHours = "Setiap Hari: 07.00 - 21.00 WIB",

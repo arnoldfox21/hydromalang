@@ -10,7 +10,7 @@ const navLinks = [
 ];
 
 export default function Navbar({
-  waNumber = "62895702831600",
+  waNumber = "628133332112",
   shopeeUrl = SHOPEE_URL,
 }: {
   waNumber?: string;

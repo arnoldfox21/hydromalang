@@ -61,7 +61,7 @@ export default function SettingsManager({
             required
             value={form.wa_number}
             onChange={(e) => setForm({ ...form, wa_number: e.target.value })}
-            placeholder="62895702831600"
+            placeholder="628133332112"
             className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
           />
         </div>

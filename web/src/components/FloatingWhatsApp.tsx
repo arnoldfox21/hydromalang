@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useOrderCart } from "./OrderCartContext";
 
 export default function FloatingWhatsApp({
-  waNumber = "62895702831600",
+  waNumber = "628133332112",
 }: {
   waNumber?: string;
 }) {

@@ -424,7 +424,7 @@ app.put("/api/admin/settings", async (c) => {
   const body = await c.req.json();
   const settings = upsertSettings({
     id: "default",
-    wa_number: String(body.wa_number || "62895702831600").trim(),
+    wa_number: String(body.wa_number || "628133332112").trim(),
     shopee_url: String(body.shopee_url || "https://shopee.co.id/hydromalang").trim(),
     free_shipping_area: String(body.free_shipping_area || "").trim(),
     delivery_estimate: String(body.delivery_estimate || "").trim(),
