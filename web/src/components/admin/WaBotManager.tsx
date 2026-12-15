@@ -438,8 +438,8 @@ export default function WaBotManager({ onNotify }: WaBotManagerProps) {
               }}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm"
             >
-              <option value="starter">Starter (Rp 199rb)</option>
-              <option value="bisnis">Bisnis (Rp 499rb)</option>
+              <option value="starter">Starter (Rp 149rb)</option>
+              <option value="bisnis">Bisnis (Rp 374rb)</option>
             </select>
           </div>
           <div>
