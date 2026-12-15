@@ -15,7 +15,7 @@ const jsonLd = {
     headline: a.title,
     description: a.excerpt,
     datePublished: a.publishedAt,
-    image: `https://hydromalang.com${a.image}`,
+    image: a.image,
     url: `https://hydromalang.com/artikel/${a.slug}/`,
   })),
 };
@@ -33,7 +33,7 @@ const jsonLd = {
       <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-4">
         <a href="/" class="flex items-center gap-2 shrink-0">
           <img
-            src="/logo.webp"
+            src="https://cdn.hydromalang.com/logo.webp"
             alt="Logo Hydro Malang"
             width={120}
             height={40}

@@ -26,7 +26,7 @@ export const ARTICLES: Article[] = [
     category: "Edukasi Air Minum",
     publishedAt: "2026-12-10",
     readTime: "3 menit baca",
-    image: "/images/articles/air-demineral.webp",
+    image: "https://cdn.hydromalang.com/air-demineral.webp",
     imageAlt:
       "Dua gelas air minum jernih di atas meja kayu ruang makan rumah yang terang alami",
     sections: [
@@ -66,7 +66,7 @@ export const ARTICLES: Article[] = [
     category: "Tips Belanja",
     publishedAt: "2026-12-11",
     readTime: "3 menit baca",
-    image: "/images/articles/ukuran-galon.webp",
+    image: "https://cdn.hydromalang.com/ukuran-galon.webp",
     imageAlt:
       "Galon air minum tersusun rapi di sudut dapur rumah tangga dengan pencahayaan alami",
     sections: [
@@ -104,7 +104,7 @@ export const ARTICLES: Article[] = [
     category: "Perawatan Rumah",
     publishedAt: "2026-12-12",
     readTime: "3 menit baca",
-    image: "/images/articles/simpan-galon.webp",
+    image: "https://cdn.hydromalang.com/simpan-galon.webp",
     imageAlt:
       "Dua galon air minum bersegel disimpan di area dapur yang teduh dan bersih",
     sections: [
@@ -144,7 +144,7 @@ export const ARTICLES: Article[] = [
     category: "Gaya Hidup Sehat",
     publishedAt: "2026-12-14",
     readTime: "3 menit baca",
-    image: "/images/articles/kebutuhan-air.webp",
+    image: "https://cdn.hydromalang.com/kebutuhan-air.webp",
     imageAlt:
       "Teko kaca berisi air minum dan tiga gelas di meja makan keluarga dengan cahaya pagi",
     sections: [

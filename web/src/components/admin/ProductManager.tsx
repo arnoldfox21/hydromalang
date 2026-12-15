@@ -22,7 +22,7 @@ const EMPTY_PRODUCT: Omit<Product, "id"> = {
   unit: "/ galon",
   badge: "Cleo • Segel Resmi",
   description: "",
-  image: "/images/products/cleo-galon-19L.webp",
+  image: "https://cdn.hydromalang.com/cleo-galon-19L.webp",
   popular: false,
   in_stock: true,
   features: ["Produk resmi 100% bersegel pabrik"],
@@ -337,7 +337,7 @@ export default function ProductManager({
                   <div className="w-20 h-20 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center p-1 shrink-0 overflow-hidden">
                     <img
                       src={resolveImageUrl(
-                        editing.image || "/images/products/cleo-galon-19L.webp"
+                        editing.image || "https://cdn.hydromalang.com/cleo-galon-19L.webp"
                       )}
                       alt="Preview"
                       className="w-full h-full object-contain"

@@ -33,7 +33,7 @@ export default function Hero({
               {/* Compact Mobile Product Thumbnail */}
               <div className="lg:hidden shrink-0 w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white border border-slate-200/80 p-2 shadow-2xs flex items-center justify-center">
                 <img
-                  src="/images/products/cleo-galon-19L.webp"
+                  src="https://cdn.hydromalang.com/cleo-galon-19L.webp"
                   alt="Galon Cleo Original Hydro Malang"
                   width={112}
                   height={112}
@@ -97,7 +97,7 @@ export default function Hero({
             <div className="relative rounded-3xl bg-slate-50 border border-slate-200/80 p-8">
               <div className="aspect-square w-full max-w-sm mx-auto flex items-center justify-center">
                 <img
-                  src="/images/products/cleo-galon-19L.webp"
+                  src="https://cdn.hydromalang.com/cleo-galon-19L.webp"
                   alt="Galon Cleo Original Hydro Malang"
                   width={380}
                   height={380}

@@ -73,7 +73,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     badge: "Cleo • Praktis & Higienis",
     description:
       "Air mineral murni Cleo kemasan kecil yang higienis dan praktis. Sangat pas untuk kebutuhan tamu, bekal harian, rapat, atau acara keluarga.",
-    image: "/images/products/cleo-220ml.webp",
+    image: "https://cdn.hydromalang.com/cleo-220ml.webp",
     popular: false,
     in_stock: true,
     features: [
@@ -99,7 +99,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     badge: "Cleo • Slim & Ringan",
     description:
       "Galon Cleo ukuran 12.8 Liter ukuran slim yang ringan dan hemat tempat.",
-    image: "/images/products/cleo-12L.webp",
+    image: "https://cdn.hydromalang.com/cleo-12L.webp",
     popular: false,
     in_stock: true,
     features: [
@@ -125,7 +125,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     badge: "Cleo • Ukuran Favorit",
     description:
       "Galon Cleo kapasitas 15 Liter dengan handle ergonomis yang sangat nyaman dibawa. Pilihan favorit keluarga untuk kesegaran murni sepanjang hari.",
-    image: "/images/products/cleo-15L.webp",
+    image: "https://cdn.hydromalang.com/cleo-15L.webp",
     popular: true,
     in_stock: true,
     features: [
@@ -151,7 +151,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     badge: "Cleo • Lengkap Dengan Galon",
     description:
       "Paket pembelian perdana Cleo 19 Liter lengkap beserta galon barunya yang 100% bebas BPA (Food Grade). Tidak perlu punya galon kosong sebelumnya.",
-    image: "/images/products/cleo-galon-19L.webp",
+    image: "https://cdn.hydromalang.com/cleo-galon-19L.webp",
     popular: false,
     in_stock: true,
     features: [

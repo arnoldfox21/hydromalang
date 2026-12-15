@@ -13,7 +13,7 @@ export function getStaticPaths() {
 const { article } = Astro.props;
 const others = ARTICLES.filter((a) => a.slug !== article.slug).slice(0, 3);
 const canonical = `https://hydromalang.com/artikel/${article.slug}/`;
-const absoluteImage = `https://hydromalang.com${article.image}`;
+const absoluteImage = article.image;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -34,7 +34,7 @@ const jsonLd = {
         name: "Hydro Malang",
         logo: {
           "@type": "ImageObject",
-          url: "https://hydromalang.com/logo.webp",
+          url: "https://cdn.hydromalang.com/logo.webp",
         },
       },
       mainEntityOfPage: canonical,
@@ -65,7 +65,7 @@ const jsonLd = {
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-4">
         <a href="/" class="flex items-center gap-2 shrink-0">
           <img
-            src="/logo.webp"
+            src="https://cdn.hydromalang.com/logo.webp"
             alt="Logo Hydro Malang"
             width={120}
             height={40}

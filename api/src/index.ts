@@ -225,7 +225,7 @@ app.post("/api/admin/products", async (c) => {
       .replace(/^-|-$/g, "")}-${Date.now().toString(36)}`;
 
   const image = String(
-    body.image || "/images/products/cleo-galon-19L.webp"
+    body.image || "https://cdn.hydromalang.com/cleo-galon-19L.webp"
   ).trim();
 
   const product = createProduct({
@@ -243,7 +243,7 @@ app.put("/api/admin/products", async (c) => {
 
   const existing = getProductById(String(body.id));
   const newImage = String(
-    body.image || "/images/products/cleo-galon-19L.webp"
+    body.image || "https://cdn.hydromalang.com/cleo-galon-19L.webp"
   ).trim();
 
   const product = updateProduct({

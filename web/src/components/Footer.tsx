@@ -21,7 +21,7 @@ export default function Footer({
           <div className="lg:col-span-2 space-y-4">
             <a href="#beranda" className="inline-block">
               <img
-                src="/logo.webp"
+                src="https://cdn.hydromalang.com/logo.webp"
                 alt="Logo Hydro Malang"
                 width={144}
                 height={48}

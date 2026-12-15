@@ -11,7 +11,7 @@ const jsonLd = {
       "@id": "https://hydromalang.com/#business",
       name: "Hydro Malang",
       url: "https://hydromalang.com/",
-      image: "https://hydromalang.com/logo.webp",
+      image: "https://cdn.hydromalang.com/logo.webp",
       telephone: `+${DEFAULT_SETTINGS.wa_number}`,
       priceRange: "Rp 19.000 - Rp 50.000",
       address: {
@@ -36,7 +36,7 @@ const jsonLd = {
         item: {
           "@type": "Product",
           name: p.name,
-          image: `https://hydromalang.com${p.image}`,
+          image: p.image,
           brand: { "@type": "Brand", name: p.brand },
           offers: {
             "@type": "Offer",

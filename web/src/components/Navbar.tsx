@@ -26,7 +26,7 @@ export default function Navbar({
           {/* Logo */}
           <a href="#beranda" className="flex items-center gap-2 group shrink-0">
             <img
-              src="/logo.webp"
+              src="https://cdn.hydromalang.com/logo.webp"
               alt="Logo Hydro Malang"
               width={120}
               height={40}
